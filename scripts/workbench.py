@@ -260,12 +260,15 @@ def drafts(project: Path) -> list:
 
 
 def requirements(body: str) -> list:
-    """(id, text) for each requirement bullet on a part page. The text stops before 'Met when'."""
+    """(id, text) for each requirement in force on a part page. The text stops before 'Met when'.
+    A bullet rewritten as 'R1: dropped ...' is left out; requirement_ids() still knows its id."""
     text = re.sub(r"<!--.*?-->", "", section(body, "Requirements"), flags=re.S)
     out = []
     for rid, rest in re.findall(r"^[-*][ \t]+(R\d+)\b[:.]?[ \t]*(.*)$", text, re.M):
         if PROMPT.search(_prose(rest)):
             continue  # the template's own line, not filled in yet
+        if rest.lstrip("*_~ ").lower().startswith("dropped"):
+            continue  # taken off: the bullet stays so the id is never reused, but it is no longer a requirement
         out.append((rid, re.split(r"\bMet when\b", rest, maxsplit=1)[0].strip().rstrip(".:;").strip()))
     return out
 
@@ -291,7 +294,7 @@ def untested(root: Path) -> list:
             front, body = read_note(part / "CONTEXT.md")
             if front.get("status") != "active":
                 continue
-            for rid in requirement_ids(body):
+            for rid, _ in requirements(body):
                 if not any(_names_requirement(f, own, part.name, rid) for own, f in done):
                     where = (part / "CONTEXT.md").relative_to(root).as_posix()
                     notes.append(f"{where}: requirement {rid} has no finished try that tests it")

@@ -22,7 +22,7 @@ Two shelves. **Projects** hold applied work: what was tried and decided. **Domai
   - Status: `active` while the part is being worked on, or about to be (Where it stands may say "not started"); `done` when it does its job and nothing more is planned; `paused` when unfinished work was set aside, or when it is designed and no work on it is planned next (say so in Where it stands); `dropped` when it was abandoned.
   - `CONTEXT.md` sections: What it does, Requirements, Where it stands, Inputs and outputs, Open questions.
   - Requirements are the part's spec: a list of `- R1: ...` bullets, each saying what must be true and how you would know it is met.
-    - Ids are never reused.
+    - Ids are never reused. A requirement that is taken off keeps its bullet, rewritten as `- R1: dropped YYYY-MM-DD. Was: <the old wording>`. The id stays taken, and the tries that tested it still point at something.
     - The list is rewritten as the project learns. Every change goes through a `decisions.md` entry that links the try behind it, so the spec stays current and its history stays readable. A page still marked as a draft is the exception: until its review closes, a requirement on it is corrected in place.
     - "None stated yet" is a fine start. A rule with no known way to tell it is met says "Met when: unknown".
     - When the project has its own spec, list only the bars a try would be judged against and point to the spec for the rest.

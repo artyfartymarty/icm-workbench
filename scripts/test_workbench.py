@@ -351,8 +351,8 @@ class Requirements(Bench):
 
     def part_with_requirement(self):
         path = self.try_note()
-        append(path.parent.parent / "CONTEXT.md",
-               "\n## Requirements\n\n- R1: beats the baseline. Met when: the error is lower on the holdout.\n")
+        set_section(path.parent.parent / "CONTEXT.md", "Requirements",
+                    "- R1: beats the baseline. Met when: the error is lower on the holdout.")
         return path
 
     def test_untested_requirement_is_a_note_not_a_problem(self):
@@ -771,6 +771,18 @@ class RequirementsTable(Bench):
         _, part = self.part_with_requirements()
         set_field(part, "status", "dropped")
         self.assertNotIn("## Requirements", self.index())
+
+    def test_a_dropped_requirement_keeps_its_id_and_leaves_the_table(self):
+        path, part = self.part_with_requirements()
+        set_field(path, "tests", "[R1]")                 # a finished try tested R1 before it was dropped
+        set_section(part, "Requirements",
+                    "- R1: dropped 2026-02-01. Was: beats the baseline.\n"
+                    "- R2: runs in a minute. Met when: the timer says so.")
+        self.assertEqual(self.row("R1"), "")
+        self.assertIn("not tested yet", self.row("R2"))
+        self.assertEqual(wb.check(self.root), [])        # the old try still names an id the page knows
+        self.assertFalse(any("R1" in n for n in wb.untested(self.root)), wb.untested(self.root))
+        self.assertTrue(any("R2" in n for n in wb.untested(self.root)), wb.untested(self.root))
 
     def test_a_try_on_another_part_shows_against_the_requirement_it_names(self):
         path, _ = self.part_with_requirements()        # part "model", a done try "baseline" that worked

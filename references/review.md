@@ -40,7 +40,7 @@ Recovered tries and decisions are drafts until the review closes. Don't ask the 
 ## 4. Settle what was proposed
 
 - **Parts.** Ask whether the split matches how they think about the system. A heading can be reworded freely. To split, merge or rename a part's folder, move its pages, update `part:` in its tries, and let `check` find the links to fix.
-- **Requirements.** Read each part's list to them. One they don't recognise comes off, and one that is missing goes on. Until the review closes this needs no decision entry. After it, every change does.
+- **Requirements.** Read each part's list to them. One they don't recognise comes off: its bullet stays, marked dropped the way the workbench's `CONTEXT.md` says. One that is missing goes on with the next id. Until the review closes this needs no decision entry. After it, every change does.
 - **Registers.** For each one drafted: keep it, change its columns, or drop it. A dropped register's page is deleted, and `decisions.md` records why, together with the kinds that were turned down, so a later Shape doesn't raise them again.
 - **Planned tries.** For each: run it, change the plan, or drop it. Running one is Iterate, from "Run".
 
