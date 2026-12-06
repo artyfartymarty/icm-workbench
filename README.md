@@ -15,7 +15,7 @@ Eight modes:
 - **Start**: asks for a new project's objective, stakeholders, what done means and its parts, then stamps the pages.
 - **Adopt**: reads an existing project read-only, finds its parts, recovers past tries and decisions from its history (each one cited; git is not required), and drafts the pages.
 - **Shape**: looks for any kind of thing the project has many of and that several parts depend on. If keeping track of them is worth a page, it makes a **register**: one table with one row per thing, and columns chosen for that project. If the project already keeps such a list, it points to it instead.
-- **Iterate**: writes what counts as success before anything runs, waits for your OK, then records the result, the why and the next step.
+- **Iterate**: searches every project for the same idea already tried, writes what counts as success before anything runs, waits for your OK, then records the result, the why and the next step.
 - **Distill**: reads a project's tries, decisions and registers and proposes general lessons as domain topics. Each lesson has a fixed shape and a label that comes from the tries behind it; you approve each line.
 - **Share**: turns a domain into a short, self-contained guide for one reader, with nothing private in it.
 - **Status**: lists active projects by work area, their next step, and tries waiting for an OK.
@@ -67,7 +67,7 @@ Then ask your agent to "adopt this project", "start a project", or "what's on my
 - `SKILL.md`: the method. Load it first; it routes to the rest.
 - `references/`: one file per mode, read only when that mode runs.
 - `assets/templates/`: the blank pages a workbench copies, and its own `AGENTS.md` and `CONTEXT.md` (the schema).
-- `scripts/workbench.py`: standard-library Python 3 that a workbench copies into `_tools/`. It stamps new pages, rebuilds the indexes, checks the files and commits. An agent without a shell can skip it.
+- `scripts/workbench.py`: standard-library Python 3 that a workbench copies into `_tools/`. It stamps new pages, rebuilds the indexes, checks the files, searches past tries and decisions across projects, and commits. An agent without a shell can skip it.
 - `scripts/test_workbench.py`: the script's tests. Run `python -m unittest discover -s scripts`.
 
 Built on ICM and on the invariants of icm-architect (MIT). Not affiliated with either. MIT licensed.

@@ -12,7 +12,7 @@ My workbench: every project I work on, what I tried in each and why it worked or
 | `domains/` | what I learned across projects: one folder per domain, one note per topic. [The list](domains/_index.md). |
 | `exports/` | guides made from a domain for other teams. Regenerated, never the source. |
 | `_shared/wiki.md` | how to reach the team wiki for business facts |
-| `_templates/`, `_tools/` | blank starters, and `workbench.py` (index, check, new, status) |
+| `_templates/`, `_tools/` | blank starters, and `workbench.py` (index, check, find, new, status) |
 
 File shapes, status values and rules: [CONTEXT.md](CONTEXT.md).
 
@@ -36,8 +36,8 @@ Load only what the step needs. Never read a whole domain or every project.
 
 ## Session routine
 
-1. Name the project and part. Read their pages, the ideas and the tries index.
+1. Name the project and part. Read their pages, the ideas and the tries index. Before planning something, run `python _tools/workbench.py find <words>` to see whether any project already tried it.
 2. Before running anything, write the try with `status: planned`: question, plan, what success means. Wait for my OK. If I'm not there, it stays planned and nothing runs.
-3. After it runs, fill the result, verdict, why and next. Update the part's "Where it stands", `ideas.md`, and the project's `next:` and `updated:`.
+3. After it runs, fill the result, verdict, why and next. Update the part's "Where it stands" and `updated:`, `ideas.md`, and the project's `next:` and `updated:`.
 4. Run `python _tools/workbench.py index`, then `python _tools/workbench.py check`, and fix what check reports. Save with `python _tools/workbench.py commit "<what changed>"`. Never use `git add` or `git commit` here directly: `commit` checks that this workbench is its own git repo first.
 5. If a result says something general, propose a domain edit. Domains change only with my OK.

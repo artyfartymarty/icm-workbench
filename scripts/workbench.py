@@ -235,6 +235,63 @@ def untested(root: Path) -> list:
     return notes
 
 
+def stale(root: Path, on: str = "") -> list:
+    """Notes, not problems: pages that fell behind the tries, and active projects gone quiet for 30 days."""
+    root = root.resolve()
+    on = on or today()
+    notes = []
+    for p in projects(root):
+        ctx = p / "CONTEXT.md"
+        front = read_note(ctx)[0]
+        where = ctx.relative_to(root).as_posix()
+        page = str(front.get("updated") or "")
+        finished = []
+        for part in parts(p):
+            dates = sorted(str(f.get("date")) for f in (read_note(t)[0] for t in tries(part))
+                           if f.get("status") == "done" and DATE.match(str(f.get("date"))))
+            finished += dates
+            part_ctx = part / "CONTEXT.md"
+            part_page = str(read_note(part_ctx)[0].get("updated") or "")
+            if dates and DATE.match(part_page) and dates[-1] > part_page:
+                notes.append(f"{part_ctx.relative_to(root).as_posix()}: a try finished on {dates[-1]}, "
+                             f"after this page was last updated ({part_page})")
+        if not DATE.match(page):
+            continue
+        newest = max(finished) if finished else ""
+        if newest > page:
+            notes.append(f"{where}: a try finished on {newest}, after this page was last updated ({page})")
+        last = max(page, newest)
+        quiet = (dt.date.fromisoformat(on) - dt.date.fromisoformat(last)).days
+        if front.get("status") == "active" and quiet > 30:
+            notes.append(f"{where}: marked active, but nothing has been recorded since {last}")
+    return notes
+
+
+def find(root: Path, words: list) -> list:
+    """Every try and decision, in any project, whose text holds all the words. One line per hit."""
+    root = root.resolve()
+    words = [w.lower() for w in words if w.strip()]
+    if not words:
+        raise WorkbenchError("usage: find WORD [WORD ...]")
+    hits = []
+    for p in projects(root):
+        for part in parts(p):
+            for t in tries(part):
+                front, body = read_note(t)
+                text = f"{front.get('description') or ''}\n{body}".lower()
+                if all(w in text for w in words):
+                    state = front.get("verdict") if front.get("status") == "done" else front.get("status")
+                    hits.append(f"{t.relative_to(root).as_posix()} | {front.get('date') or ''} | "
+                                f"{state or 'unknown'} | {front.get('description') or title_of(t, front, body)}")
+        log = p / "decisions.md"
+        if log.is_file():
+            for entry in re.split(r"(?m)^(?=## )", log.read_text(encoding="utf-8"))[1:]:
+                if all(w in entry.lower() for w in words):
+                    heading = entry.splitlines()[0].lstrip("# ").strip()
+                    hits.append(f"{log.relative_to(root).as_posix()} | decision | {heading}")
+    return hits
+
+
 def tries(part: Path) -> list:
     base = part / "tries"
     return sorted(f for f in base.glob("*.md") if f.name != "_index.md") if base.is_dir() else []
@@ -1035,7 +1092,7 @@ def find_root(given: str | None) -> Path:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["init", "install", "uninstall", "index", "check", "status", "new", "commit"])
+    ap.add_argument("command", choices=["init", "install", "uninstall", "index", "check", "status", "find", "new", "commit"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--root")
     ap.add_argument("--area", default="")
@@ -1080,7 +1137,7 @@ def main(argv=None) -> int:
             problems = check(root)
             for p in problems:
                 print(p)
-            for n in untested(root):
+            for n in untested(root) + stale(root):
                 print(f"note: {n}")
             print(f"{len(problems)} problem(s)" if problems else "check passed")
             return 1 if problems else 0
@@ -1089,6 +1146,12 @@ def main(argv=None) -> int:
             index = root / "projects" / "_index.md"
             text = index.read_text(encoding="utf-8") if index.exists() else "no projects/ folder here\n"
             print("\n".join(line for line in text.splitlines() if not line.startswith("<!--")).strip())
+            return 0
+        if a.command == "find":
+            hits = find(root, a.names)
+            for h in hits:
+                print(h)
+            print(f"{len(hits)} match(es)" if hits else "no match")
             return 0
         if a.command == "commit":
             print(commit(root, " ".join(a.names)))

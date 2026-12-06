@@ -17,7 +17,7 @@ Two shelves. **Projects** hold applied work: what was tried and decided. **Domai
   - Every table has Name, What it is, Where it lives (a pointer or a wiki id), Status, and Tries (links to the tries and decisions that touched the row). `check` looks for those five. The other columns are chosen for the project. A register with the same name in another project uses the same columns.
   - A cell holds a few words or one short sentence. It says how things are now. History stays in tries and decisions.
 - `parts/<part>/`: one piece of the system, named for the job it does. What every other part runs on can be a part too. A project has at least one part.
-  - `CONTEXT.md` frontmatter: `type: part`, `project`, `status`, `description`. Status is `active` while the part is being worked on, `done` when it does its job and nothing more is planned, `paused` when unfinished work was set aside, or when it is designed but not started (say so in Where it stands), and `dropped` when it was abandoned.
+  - `CONTEXT.md` frontmatter: `type: part`, `project`, `status`, `updated` (YYYY-MM-DD, set whenever the page changes), `description`. Status is `active` while the part is being worked on, `done` when it does its job and nothing more is planned, `paused` when unfinished work was set aside, or when it is designed but not started (say so in Where it stands), and `dropped` when it was abandoned.
   - `CONTEXT.md` sections: What it does, Requirements, Where it stands, Inputs and outputs, Open questions.
   - Requirements are the part's spec: a numbered list (`- R1: ...`), each saying what must be true and how you would know it is met. Ids are never reused. The list is rewritten as the project learns, and every change goes through a `decisions.md` entry that links the try behind it, so the spec stays current and its history stays readable. "None stated yet" is a fine start. A rule with no known way to tell it is met says "Met when: unknown". When the project has its own spec, list only the bars a try would be judged against and point to the spec for the rest.
   - `ideas.md`: things worth trying, one line each with why. A tried idea is ticked and links its try.
@@ -49,7 +49,9 @@ Two shelves. **Projects** hold applied work: what was tried and decided. **Domai
 
 `projects/_index.md`, `projects/<p>/_index.md` (its parts, registers and latest tries), `parts/<part>/tries/_index.md`, `domains/_index.md` and `domains/<d>/_index.md`. Rebuild them with `python _tools/workbench.py index`.
 
-`check` also prints notes that don't fail it: a requirement on an active part that no finished try has tested yet.
+`check` also prints notes that don't fail it: a requirement on an active part that no finished try has tested yet, a project or part page last updated before its newest finished try, and a project marked active with nothing recorded for 30 days. Act on a note or leave it; a note about a stale page usually means the page needs a look.
+
+`python _tools/workbench.py find <words>` lists every try and decision, in any project, whose text holds all the words.
 
 This page itself follows the skill: installing a newer version replaces it unless it was edited here. Put rules of your own in `AGENTS.md`.
 

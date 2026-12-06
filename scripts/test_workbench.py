@@ -433,6 +433,103 @@ class Registers(Bench):
         self.assertEqual(wb.check(self.root), [])
 
 
+class Find(Bench):
+    """Before planning a try, look for the same idea in every project's tries and decisions."""
+
+    def two_projects(self):
+        a = self.try_note(project="alpha", slug="retry-backoff", verdict="failed")
+        set_field(a, "description", "Does a retry with backoff stop the timeouts?")
+        b = self.try_note(project="beta", slug="bigger-batch")
+        set_field(b, "description", "Does a bigger batch run faster?")
+        return a, b
+
+    def test_find_matches_tries_in_every_project(self):
+        self.two_projects()
+        hits = wb.find(self.root, ["retry", "BACKOFF"])
+        self.assertEqual(len(hits), 1, hits)
+        self.assertIn("alpha", hits[0])
+        self.assertIn("failed", hits[0])
+        self.assertIn("retry-backoff.md", hits[0])
+
+    def test_find_needs_every_word(self):
+        self.two_projects()
+        self.assertEqual(wb.find(self.root, ["retry", "batch"]), [])
+
+    def test_find_reads_decisions_one_entry_at_a_time(self):
+        self.two_projects()
+        append(self.root / "projects" / "beta" / "decisions.md",
+               "\n## 2026-02-01: Use the weekly grain\nDecided by: me\nWhy: the daily data was too sparse.\n"
+               "\n## 2026-02-09: Keep the old loader\nDecided by: me\nWhy: the new one was slower.\n")
+        hits = wb.find(self.root, ["sparse"])
+        self.assertEqual(len(hits), 1, hits)
+        self.assertIn("beta/decisions.md", hits[0])
+        self.assertIn("Use the weekly grain", hits[0])
+
+    def test_find_command_prints_hits_and_wants_words(self):
+        self.two_projects()
+        tool = [sys.executable, str(self.root / "_tools" / "workbench.py")]
+        r = subprocess.run(tool + ["find", "batch"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("bigger-batch.md", r.stdout)
+        self.assertEqual(subprocess.run(tool + ["find"], capture_output=True, text=True).returncode, 2)
+        r = subprocess.run(tool + ["find", "nothing-like-this"], capture_output=True, text=True)
+        self.assertIn("no match", r.stdout)
+
+
+class Stale(Bench):
+    """Notes, not problems: pages that fell behind the tries."""
+
+    def project_with_try(self):
+        path = self.try_note()                      # a done try dated 2026-01-10
+        return path, self.root / "projects" / "demo" / "CONTEXT.md", path.parent.parent / "CONTEXT.md"
+
+    def test_fresh_pages_get_no_note(self):
+        self.project_with_try()
+        self.assertEqual(wb.stale(self.root), [])
+
+    def test_active_project_with_nothing_recorded_for_30_days(self):
+        _, project, _ = self.project_with_try()
+        set_field(project, "status", "active")
+        set_field(project, "updated", "2026-01-12")
+        self.assertEqual(wb.stale(self.root, on="2026-02-01"), [])
+        notes = wb.stale(self.root, on="2026-03-01")
+        self.assertTrue(any("demo/CONTEXT.md" in n and "2026-01-12" in n for n in notes), notes)
+        set_field(project, "status", "paused")
+        self.assertEqual(wb.stale(self.root, on="2026-03-01"), [])
+
+    def test_project_page_older_than_a_finished_try(self):
+        _, project, _ = self.project_with_try()
+        set_field(project, "updated", "2026-01-01")
+        notes = wb.stale(self.root, on="2026-01-11")
+        self.assertTrue(any("demo/CONTEXT.md" in n and "2026-01-10" in n for n in notes), notes)
+
+    def test_part_page_older_than_its_newest_finished_try(self):
+        _, _, part = self.project_with_try()
+        set_field(part, "updated", "2026-01-01")
+        notes = wb.stale(self.root, on="2026-01-11")
+        self.assertTrue(any("parts/model/CONTEXT.md" in n and "2026-01-10" in n for n in notes), notes)
+
+    def test_planned_try_does_not_make_a_page_stale(self):
+        path, project, part = self.project_with_try()
+        set_field(project, "updated", "2026-01-01")
+        set_field(part, "updated", "2026-01-01")
+        set_field(path, "status", "planned")
+        self.assertEqual(wb.stale(self.root, on="2026-01-11"), [])
+
+    def test_new_part_is_stamped_with_a_date(self):
+        _, _, part = self.project_with_try()
+        self.assertRegex(str(wb.read_note(part)[0].get("updated", "")), "^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+
+    def test_check_command_prints_stale_notes_and_still_passes(self):
+        _, project, _ = self.project_with_try()
+        set_field(project, "updated", "2026-01-01")
+        r = subprocess.run([sys.executable, str(self.root / "_tools" / "workbench.py"), "check"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("note: ", r.stdout)
+        self.assertIn("2026-01-10", r.stdout)
+
+
 class CommandLine(Bench):
     def run_tool(self, *args):
         return subprocess.run([sys.executable, str(self.root / "_tools" / "workbench.py"), *args],
