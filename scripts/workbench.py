@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""workbench.py: set up, install, index and check an ICM workbench, and stamp new notes.
+"""workbench.py: set up, install, index and check a Project Logbook workbench, and stamp new notes.
 
-From the skill folder (a clone of icm-workbench):
+From the skill folder (a clone of project-logbook):
     python scripts/workbench.py init FOLDER [--title T]       a standalone workbench in FOLDER
     python scripts/workbench.py install HOST [--folder NAME]  inject into a git repo you work in
                                      [--title T] [--dry-run] [--no-git] [--no-hook]
@@ -40,7 +40,7 @@ try:
 except Exception:
     pass
 
-SKILL_NAME = "icm-workbench"
+SKILL_NAME = "project-logbook"
 PROJECT_STATUS = ["active", "idea", "paused", "done", "dropped"]
 PART_STATUS = ["active", "paused", "done", "dropped"]
 TRY_STATUS = ["planned", "done", "dropped"]
@@ -58,7 +58,7 @@ PROJECT_PAGES = ("CONTEXT.md", "decisions.md", "_index.md")  # every other page 
 RESERVED = ("context", "decisions", "index")
 REGISTER_COLUMNS = ("Name", "What it is", "Where it lives", "Status", "Tries")  # the other columns vary by project
 FRONT_LINE = re.compile(r"^([A-Za-z_][\w-]*):(.*)$")
-BEGIN, END = "icm-workbench:begin", "icm-workbench:end"
+BEGIN, END = "project-logbook:begin", "project-logbook:end"
 
 
 class WorkbenchError(Exception):
@@ -778,7 +778,7 @@ def init(target: Path, title: str = "My workbench", wiki_location: str = "") -> 
     """Make (or top up) a workbench in target. Never overwrites notes; always refreshes _tools/ and _templates/."""
     templates = skill_dir() / "assets" / "templates"
     if not (templates / "workbench").is_dir():
-        raise WorkbenchError("init and install run from the skill's own scripts/ folder (a clone of icm-workbench)")
+        raise WorkbenchError("init and install run from the skill's own scripts/ folder (a clone of project-logbook)")
     target.mkdir(parents=True, exist_ok=True)
     made = []
     values = {"title": title, "date": today(),
@@ -872,10 +872,10 @@ def _guard_hook(folder: str) -> str:
     rx = "^(" + re.escape(folder) + "/|CLAUDE\\.local\\.md$|\\.claude/skills/" + SKILL_NAME + "/)"
     return (
         "#!/bin/sh\n"
-        f"# {BEGIN}: installed by icm-workbench. Keeps your personal workbench out of this repo's commits.\n"
+        f"# {BEGIN}: installed by project-logbook. Keeps your personal workbench out of this repo's commits.\n"
         f"blocked=$(git diff --cached --name-only | grep -E '{rx}')\n"
         'if [ -n "$blocked" ]; then\n'
-        '  echo "icm-workbench: these files are personal and stay out of this repo:" >&2\n'
+        '  echo "project-logbook: these files are personal and stay out of this repo:" >&2\n'
         '  echo "$blocked" >&2\n'
         '  echo "Unstage them with: git restore --staged <file>" >&2\n'
         "  exit 1\n"
@@ -912,10 +912,10 @@ def install(host: Path, folder: str = "workbench", title: str = "My workbench", 
         raise WorkbenchError(f"{host} is not the top of its git repo (that is {top}); pass the repo root")
     src = skill_dir()
     if not (src / "SKILL.md").is_file():
-        raise WorkbenchError("install runs from the skill's own scripts/ folder (a clone of icm-workbench)")
+        raise WorkbenchError("install runs from the skill's own scripts/ folder (a clone of project-logbook)")
     skill_dst = host / ".claude" / "skills" / SKILL_NAME
     if skill_dst.resolve() == src.resolve():
-        raise WorkbenchError("this copy is already the installed one; run install from your clone of icm-workbench")
+        raise WorkbenchError("this copy is already the installed one; run install from your clone of project-logbook")
     exclude = Path(_git(host, "rev-parse", "--git-path", "info/exclude"))
     exclude = exclude if exclude.is_absolute() else host / exclude
     hooks = Path(_git(host, "rev-parse", "--git-path", "hooks"))
@@ -1066,7 +1066,7 @@ def main(argv=None) -> int:
                 print(f"- {line}")
             if a.command == "install" and not a.dry_run:
                 print(f"done. Start Claude Code in {Path(a.names[0]).resolve()} as usual; "
-                      f"to update later, pull your icm-workbench clone and run install again.")
+                      f"to update later, pull your project-logbook clone and run install again.")
             return 0
         root = find_root(a.root)
         if a.command == "index":

@@ -1,10 +1,10 @@
 ---
-name: icm-workbench
-description: Run your project work as an ICM workbench, your own local project wiki (beside or inside your team's wiki repo) where every project keeps its parts, what you tried and why it worked or failed, and its decisions, and where lessons distill into domain knowledge you can hand to other teams. It fits itself to each project, so the parts and pages it builds come from what that project is. Use for "workbench this", "adopt this project", "bring this project into my workbench", "ICM this project", "start a project", "shape this project", "plan a try", "log what I tried", "that didn't work", "what's on my plate", "distill what we learned", "write a guide for another team". Works for any system with parts, such as automation workflows, data pipelines, models and apps.
+name: project-logbook
+description: Keep a project logbook: a workbench that is your own local project wiki (beside or inside your team's wiki repo) where every project keeps its parts, what you tried and why it worked or failed, and its decisions, and where lessons distill into domain knowledge you can hand to other teams. It fits itself to each project, so the parts and pages it builds come from what that project is. Use for "workbench this", "adopt this project", "bring this project into my workbench", "ICM this project", "start a project", "shape this project", "plan a try", "log what I tried", "that didn't work", "what's on my plate", "distill what we learned", "write a guide for another team". Works for any system with parts, such as automation workflows, data pipelines, models and apps.
 license: MIT
 ---
 
-# ICM Workbench
+# Project Logbook
 
 A workbench is one local folder holding every project you work on and what you learn across them: your own project wiki, separate from the team's, with a small wiki inside it for each project. It runs on ICM (Interpretable Context Methodology): folders carry the structure, plain markdown carries the state, and an agent reads only the files the current step needs. A person can open any folder and see where things stand.
 

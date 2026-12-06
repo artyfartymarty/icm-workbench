@@ -4,7 +4,7 @@
 
 Two placements. Ask which one the person wants if they haven't said.
 
-**Inside a repo they already work in**, such as their clone of the team wiki. Run this from the skill folder, which is a clone of icm-workbench:
+**Inside a repo they already work in**, such as their clone of the team wiki. Run this from the skill folder, which is a clone of project-logbook:
 
 ```
 python scripts/workbench.py install <path to the repo> --dry-run
@@ -13,7 +13,7 @@ python scripts/workbench.py install <path to the repo>
 
 Show the dry run first. It lists every change. The install then:
 
-- copies the skill to `<repo>/.claude/skills/icm-workbench/`
+- copies the skill to `<repo>/.claude/skills/project-logbook/`
 - makes the workbench in `<repo>/workbench/` (`--folder` renames it) as its own git repo
 - writes a block into `<repo>/CLAUDE.local.md` that imports the workbench's `AGENTS.md`. Claude Code loads that file beside `CLAUDE.md`, and the tracked `CLAUDE.md` is never edited. If the repo has an `AGENTS.md` and no `CLAUDE.md`, the block imports that `AGENTS.md` too, because Claude Code stops reading it on its own once a `CLAUDE.local.md` exists.
 - lists those three paths in `.git/info/exclude`, the repo's local ignore list. It is never pushed, so the host's `git status` stays clean.

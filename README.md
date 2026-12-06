@@ -1,11 +1,11 @@
-# icm-workbench
+# Project Logbook
 
-An agent skill that runs your project work as an **ICM workbench**: your own local project wiki, where every project keeps its parts, what you tried and why it worked or failed, and the decisions you made, and where those lessons distill into domain knowledge you can hand to other teams. It fits itself to each project: point it at one and it builds the pages that project needs. It follows the open [Agent Skills](https://agentskills.io) format, so it works in any agent that reads `SKILL.md` (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot and others).
+An agent skill that keeps a logbook of your project work in a **workbench**: your own local project wiki, where every project keeps its parts, what you tried and why it worked or failed, and the decisions you made, and where those lessons distill into domain knowledge you can hand to other teams. It fits itself to each project: point it at one and it builds the pages that project needs. It follows the open [Agent Skills](https://agentskills.io) format, so it works in any agent that reads `SKILL.md` (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot and others).
 
 Your team's wiki tells an agent about the business. It doesn't remember that you tried a change last month and why it failed, which part of the system is done, or what the next project should reuse. The workbench does.
 
 - Method: [Interpretable Context Methodology: Folder Structure as Agent Architecture](https://arxiv.org/abs/2603.16021) (Van Clief & McDermott). Folders carry the structure, plain markdown carries the state, and an agent reads only the files the current step needs.
-- Sibling skill: [icm-architect](https://github.com/RinDig/icm-architect), which designs any process into an ICM workspace. icm-workbench is one such workspace, made reusable.
+- Related skill: [icm-architect](https://github.com/RinDig/icm-architect), which designs any process into an ICM workspace. A workbench is one such workspace, made reusable.
 
 ## Three layers, three homes
 
@@ -98,9 +98,9 @@ The two projects have different pages because they are different kinds of work. 
 
 ## Install
 
-Keep the folder named `icm-workbench`: a skill's name must match its folder.
+Keep the folder named `project-logbook`: a skill's name must match its folder.
 
-| Agent | Put the `icm-workbench/` folder in |
+| Agent | Put the `project-logbook/` folder in |
 |---|---|
 | Claude Code | `~/.claude/skills/` (all projects) or `.claude/skills/` in a project, or use the install command below |
 | Codex | `~/.agents/skills/` or `.agents/skills/` in a repo |
@@ -115,16 +115,16 @@ Keep the folder named `icm-workbench`: a skill's name must match its folder.
 If your team has you clone a wiki repo and start your agent there, install the workbench *inside* that clone so every session gets both the business context and your own. The only requirements are Python 3 (standard library only; tested on 3.11 and 3.14) and git.
 
 ```
-git clone https://github.com/artyfartymarty/icm-workbench
-python icm-workbench/scripts/workbench.py install path/to/team-wiki --dry-run
-python icm-workbench/scripts/workbench.py install path/to/team-wiki
+git clone https://github.com/artyfartymarty/project-logbook
+python project-logbook/scripts/workbench.py install path/to/team-wiki --dry-run
+python project-logbook/scripts/workbench.py install path/to/team-wiki
 ```
 
 The dry run lists every change before anything is written. The install:
 
 | Change | Why |
 |---|---|
-| copies the skill to `.claude/skills/icm-workbench/` | Claude Code finds project skills there |
+| copies the skill to `.claude/skills/project-logbook/` | Claude Code finds project skills there |
 | makes `workbench/` as its own git repo | your tries and decisions keep their own history, separate from the team's |
 | writes a marked block into `CLAUDE.local.md` that imports `@workbench/AGENTS.md` | Claude Code loads `CLAUDE.local.md` beside `CLAUDE.md`, so every session there sees your workbench. A repo's own `AGENTS.md` is imported too when it has no `CLAUDE.md`. |
 | lists those three paths in `.git/info/exclude` | a local ignore list that is never pushed: the team repo's `git status` stays clean |
@@ -139,7 +139,7 @@ To update, pull your clone and run `install` again. The skill, `_tools/` and `_t
 ### Or keep it standalone
 
 ```
-python icm-workbench/scripts/workbench.py init path/to/workbench --title "My workbench"
+python project-logbook/scripts/workbench.py init path/to/workbench --title "My workbench"
 ```
 
 Start your agent in that folder. With Claude Code, `claude --add-dir path/to/team-wiki` also loads the wiki's skills.

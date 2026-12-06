@@ -517,7 +517,7 @@ class Install(unittest.TestCase):
 
     def test_install_leaves_the_host_clean(self):
         wb.install(self.host, title="Bench")
-        self.assertTrue((self.host / ".claude" / "skills" / "icm-workbench" / "SKILL.md").is_file())
+        self.assertTrue((self.host / ".claude" / "skills" / "project-logbook" / "SKILL.md").is_file())
         self.assertTrue((self.host / "workbench" / "AGENTS.md").is_file())
         self.assertIn("@workbench/AGENTS.md", (self.host / "CLAUDE.local.md").read_text(encoding="utf-8"))
         self.assertEqual((self.host / "CLAUDE.md").read_text(encoding="utf-8"), "# Team wiki\n")
@@ -558,7 +558,7 @@ class Install(unittest.TestCase):
         self.assertEqual(self.git("add", "-f", "CLAUDE.local.md").returncode, 0)
         r = self.git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-m", "oops")
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("icm-workbench", r.stderr)
+        self.assertIn("project-logbook", r.stderr)
 
     def test_workbench_is_its_own_repo(self):
         wb.install(self.host)
@@ -595,7 +595,7 @@ class Install(unittest.TestCase):
         (hooks / "pre-commit").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         report = wb.install(self.host)
         self.assertEqual((hooks / "pre-commit").read_text(encoding="utf-8"), "#!/bin/sh\nexit 0\n")
-        self.assertTrue((hooks / "pre-commit-icm-workbench").is_file())
+        self.assertTrue((hooks / "pre-commit-project-logbook").is_file())
         self.assertTrue(any("left alone" in line for line in report))
 
     def test_dry_run_changes_nothing(self):
@@ -609,7 +609,7 @@ class Install(unittest.TestCase):
         wb.install(self.host)
         wb.uninstall(self.host)
         self.assertEqual((self.host / "CLAUDE.local.md").read_text(encoding="utf-8"), "my notes\n")
-        self.assertFalse((self.host / ".claude" / "skills" / "icm-workbench").exists())
+        self.assertFalse((self.host / ".claude" / "skills" / "project-logbook").exists())
         self.assertTrue((self.host / "workbench" / "AGENTS.md").is_file())
 
 
