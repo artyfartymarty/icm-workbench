@@ -11,6 +11,12 @@ description: {{description}}
 
 {Its job in the system: what it is for first, then how it does it.}
 
+## Requirements
+
+What must be true of this part, numbered. Change one only through a decision that says why.
+
+- R1: {what must be true}. Met when: {how you would know}
+
 ## Where it stands
 
 {The current state, rewritten as it changes. History lives in tries/.}

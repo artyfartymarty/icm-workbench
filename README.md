@@ -73,6 +73,8 @@ In the first it turned down ten other candidate lists, mostly because the projec
 | "write a guide for another team" | Share | turns a domain into a short, self-contained guide for one reader, with an "apply this to your scope" checklist and nothing private in it |
 | "what's on my plate", "where was I" | Status | active projects by work area, their next step, and tries waiting for an OK |
 
+It works with spec-driven development without freezing the spec. Each part page carries a short numbered list of requirements, each with how you would know it is met. A try names the requirement it tests. When a result shows a requirement was wrong, the agent asks before changing it and logs the change with the try as evidence, so the spec stays current and you can still read how it got there. `check` notes any requirement on an active part that nothing has tested yet.
+
 Every mode ends at a check: the script rebuilds the indexes and validates the files, then you review what the mode lists for you. When you aren't there, the agent drafts, marks the pages as waiting for your review, and runs nothing.
 
 ## The workbench it builds

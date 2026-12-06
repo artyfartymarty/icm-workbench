@@ -47,7 +47,7 @@ After either placement:
    - What does it have many of, such as integrations, data inputs, datasets or environments?
    - Which domains does it draw on?
 2. Run `python _tools/workbench.py new project <slug> --area <area>`, then `new part <slug> <part>` for each part. The area is one of the work areas in `AGENTS.md`. Each heading is stamped from its slug: rewrite it in plain words.
-3. Fill the project page. Fill each part's page: its `description:`, what it does, where it stands ("not started" is a fine answer), and its inputs and outputs. Where the person doesn't know yet, write `unknown` and add an open question. Put the first things worth trying into each part's `ideas.md`.
+3. Fill the project page. Fill each part's page: its `description:`, what it does, its requirements (ask what must be true of the part and how they would know; a few lines, or "none stated yet"), where it stands ("not started" is a fine answer), and its inputs and outputs. Where the person doesn't know yet, write `unknown` and add an open question. Put the first things worth trying into each part's `ideas.md`.
 4. Shape the project: follow [shape.md](shape.md) to decide whether what it has many of earns a register. A new project often has none yet.
 5. Set `status: active` and a concrete `next:`.
 6. Run `index`, then `check`. Check fails a page with template text once the project is past `idea`. Save with `python _tools/workbench.py commit "Start <project>"`, then report the next step.

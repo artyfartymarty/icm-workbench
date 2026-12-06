@@ -212,6 +212,29 @@ def table_columns(body: str) -> list:
     return [c.strip() for c in table[0].strip().strip("|").split("|")] if table else []
 
 
+def requirement_ids(body: str) -> list:
+    """The ids (R1, R2, ...) of the bullets under a part page's Requirements section."""
+    return re.findall(r"^[-*]\s+(R\d+)\b", _prose(section(body, "Requirements")), re.M)
+
+
+def untested(root: Path) -> list:
+    """Notes, not problems: requirements of active parts that no finished try names in its tests: field."""
+    root = root.resolve()
+    notes = []
+    for p in projects(root):
+        for part in parts(p):
+            front, body = read_note(part / "CONTEXT.md")
+            if front.get("status") != "active":
+                continue
+            fronts = [read_note(t)[0] for t in tries(part)]
+            tested = {r for f in fronts if f.get("status") == "done" for r in as_list(f.get("tests"))}
+            for rid in requirement_ids(body):
+                if rid not in tested:
+                    where = (part / "CONTEXT.md").relative_to(root).as_posix()
+                    notes.append(f"{where}: requirement {rid} has no finished try that tests it")
+    return notes
+
+
 def tries(part: Path) -> list:
     base = part / "tries"
     return sorted(f for f in base.glob("*.md") if f.name != "_index.md") if base.is_dir() else []
@@ -569,6 +592,9 @@ def check(root: Path) -> list:
                     bad(t, "'date' should be YYYY-MM-DD")
                 elif date and not t.name.startswith(date):
                     bad(t, f"file name should start with its date ({date})")
+                for rid in as_list(tf.get("tests")):
+                    if rid not in requirement_ids(pbody):
+                        bad(t, f"tests: '{rid}' is not a requirement on parts/{part.name}/CONTEXT.md")
                 if tf.get("part") and tf.get("part") != part.name:
                     bad(t, f"'part: {tf.get('part')}' but the file is in parts/{part.name}/")
                 if tf.get("status") == "done":
@@ -1054,6 +1080,8 @@ def main(argv=None) -> int:
             problems = check(root)
             for p in problems:
                 print(p)
+            for n in untested(root):
+                print(f"note: {n}")
             print(f"{len(problems)} problem(s)" if problems else "check passed")
             return 1 if problems else 0
         if a.command == "status":

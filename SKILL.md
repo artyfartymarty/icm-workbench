@@ -11,7 +11,7 @@ A workbench is one local folder holding every project you work on and what you l
 ## Three layers, three homes
 
 - **Team wiki** (optional, outside the workbench): current business facts, such as customers, systems and teams. The workbench links them by id and never copies them.
-- **Projects**: applied work. Each project has **parts** (a pipeline stage, a sub-workflow, a model, a dashboard). Each part has **ideas** and **tries** (experiments, tests or changes). Each project keeps its **decisions**, and may keep **registers**: table pages for whatever it has many of, such as integrations or data inputs.
+- **Projects**: applied work. Each project has **parts** (a pipeline stage, a sub-workflow, a model, a dashboard). Each part has its **requirements** (a short spec that changes as the project learns), **ideas** and **tries** (experiments, tests or changes). Each project keeps its **decisions**, and may keep **registers**: table pages for whatever it has many of, such as integrations or data inputs.
 - **Domains**: what you learned across projects, with one note per **topic**. Every finding is labelled best practice, finding or speculation, and backed by linked tries.
 
 **The project decides the structure.** No part or register is fixed in advance. Adopt and Start read what the project is and build the pages it needs, so an automation, a forecast and an app each end up with a different wiki. Each new project reuses the shapes that earlier projects of its kind settled on.
@@ -66,7 +66,7 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 `scripts/workbench.py` is standard-library Python 3 (tested on 3.11 and 3.14). Setup copies it into the workbench as `_tools/workbench.py`, and every command runs from the workbench root:
 
 - `index`: rebuild every generated `_index.md`.
-- `check`: frontmatter, status values, work areas, register columns, finding labels and evidence, try dates, template text left in a page that should be filled, and links that must resolve.
+- `check`: frontmatter, status values, work areas, register columns, finding labels and evidence, requirement ids, try dates, template text left in a page that should be filled, and links that must resolve.
 - `status`: what's on your plate.
 - `new project|part|try|register|domain|topic|guide`: stamps a template and never overwrites.
 - `commit "<message>"`: rebuilds the indexes, runs the check and commits, only if the check passes and the workbench is its own git repo.

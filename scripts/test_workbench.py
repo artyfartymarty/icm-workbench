@@ -333,6 +333,42 @@ class Checks(Bench):
         self.assertTrue(any("'kind: vibes'" in p for p in wb.check(self.root)))
 
 
+class Requirements(Bench):
+    """A part states what must be true; tries name the requirement they test."""
+
+    def part_with_requirement(self):
+        path = self.try_note()
+        append(path.parent.parent / "CONTEXT.md",
+               "\n## Requirements\n\n- R1: beats the baseline. Met when: the error is lower on the holdout.\n")
+        return path
+
+    def test_untested_requirement_is_a_note_not_a_problem(self):
+        path = self.part_with_requirement()
+        self.assertEqual(wb.check(self.root), [])
+        self.assertTrue(any("model" in n and "R1" in n for n in wb.untested(self.root)), wb.untested(self.root))
+        set_field(path, "tests", "[R1]")
+        self.assertEqual(wb.untested(self.root), [])
+
+    def test_try_cannot_test_a_requirement_the_part_does_not_state(self):
+        path = self.part_with_requirement()
+        set_field(path, "tests", "[R9]")
+        problems = wb.check(self.root)
+        self.assertTrue(any("baseline.md" in p and "R9" in p for p in problems), problems)
+
+    def test_only_active_parts_are_noted(self):
+        path = self.part_with_requirement()
+        set_field(path.parent.parent / "CONTEXT.md", "status", "paused")
+        self.assertEqual(wb.untested(self.root), [])
+
+    def test_check_command_prints_notes_and_still_passes(self):
+        self.part_with_requirement()
+        r = subprocess.run([sys.executable, str(self.root / "_tools" / "workbench.py"), "check"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("note: ", r.stdout)
+        self.assertIn("check passed", r.stdout)
+
+
 class Registers(Bench):
     """A register is a table page for one kind of thing a project has many of."""
 

@@ -18,10 +18,11 @@ Two shelves. **Projects** hold applied work: what was tried and decided. **Domai
   - A cell holds a few words or one short sentence. It says how things are now. History stays in tries and decisions.
 - `parts/<part>/`: one piece of the system, named for the job it does, such as a pipeline stage, a group of workflows, a model, a dashboard, or the platform the other parts run on. A project has at least one part.
   - `CONTEXT.md` frontmatter: `type: part`, `project`, `status`, `description`. Status is `active` while the part is being worked on, `done` when it does its job and nothing more is planned, `paused` when unfinished work was set aside, and `dropped` when it was abandoned.
-  - `CONTEXT.md` sections: What it does, Where it stands, Inputs and outputs, Open questions.
+  - `CONTEXT.md` sections: What it does, Requirements, Where it stands, Inputs and outputs, Open questions.
+  - Requirements are the part's spec: a numbered list (`- R1: ...`), each saying what must be true and how you would know it is met. Ids are never reused. The list is rewritten as the project learns, and every change goes through a `decisions.md` entry that links the try behind it, so the spec stays current and its history stays readable. "None stated yet" is a fine start.
   - `ideas.md`: things worth trying, one line each with why. A tried idea is ticked and links its try.
   - `tries/YYYY-MM-DD-<slug>.md`: one experiment, test, fix or change. One try tests one change: several variants make several tries, each with its own verdict.
-    - Frontmatter: `type: try`, `project`, `part`, `date` (when it happened; if that was never recorded, the latest date it could have been, and the Result says so), `status` (planned, done or dropped), `verdict` (worked, failed or unclear, once done), `informs` (`domain/topic` ids it is evidence for), `description` (the question it asks, in one line; it is the "What it asked" column of the index).
+    - Frontmatter: `type: try`, `project`, `part`, `date` (when it happened; if that was never recorded, the latest date it could have been, and the Result says so), `status` (planned, done or dropped), `verdict` (worked, failed or unclear, once done), `tests` (the ids of the part's requirements it tests, if any), `informs` (`domain/topic` ids it is evidence for), `description` (the question it asks, in one line; it is the "What it asked" column of the index).
     - Sections: Question, Plan, Result, Why, Next. For `unclear`, Why says which it was: the result was never recorded, it was recorded but inconclusive, or the test could not be run.
     - Written before it runs and completed after. Never deleted: a failed try is the point.
 - `description` on any page is one plain line: what the page is about, or for a try, its question. Put a frontmatter value in double quotes when it contains a colon followed by a space, contains ` #`, or starts with a symbol. Other tools read those as YAML structure, and `check` flags them.
@@ -46,6 +47,8 @@ Two shelves. **Projects** hold applied work: what was tried and decided. **Domai
 ## Generated, never edited by hand
 
 `projects/_index.md`, `projects/<p>/_index.md` (its parts, registers and latest tries), `parts/<part>/tries/_index.md`, `domains/_index.md` and `domains/<d>/_index.md`. Rebuild them with `python _tools/workbench.py index`.
+
+`check` also prints notes that don't fail it: a requirement on an active part that no finished try has tested yet.
 
 This page itself follows the skill: installing a newer version replaces it unless it was edited here. Put rules of your own in `AGENTS.md`.
 

@@ -5,6 +5,7 @@ part: {{part}}
 date: {{date}}
 status: planned
 verdict:
+tests: []
 informs: []
 description: {{description}}
 ---
