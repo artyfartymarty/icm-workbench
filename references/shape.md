@@ -53,7 +53,7 @@ Propose in two steps, so that a "no" costs little:
 1. Show the person the candidate kinds, one line each: the name, about how many there are, and the test it passes or fails.
 2. For the kinds they pick, show the columns. Then fill.
 
-If the person isn't there, draft the registers that pass, say on each page that it is a draft waiting for their review, and add an open question asking for it (rule 11).
+If the person isn't there, draft the registers that pass, say on each page that it is a draft waiting for their review, and add an open question asking for it (rule 11). If nothing passes, list the kinds and the test each failed in one open question.
 
 For each register, run `python _tools/workbench.py new register <project> <slug>`, then:
 
