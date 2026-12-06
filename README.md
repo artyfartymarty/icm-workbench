@@ -2,7 +2,7 @@
 
 An agent skill that runs your project work as an **ICM workbench**: your own local project wiki, where every project keeps its parts, what you tried and why it worked or failed, and the decisions you made, and where those lessons distill into domain knowledge you can hand to other teams. It fits itself to each project: point it at one and it builds the pages that project needs. It follows the open [Agent Skills](https://agentskills.io) format, so it works in any agent that reads `SKILL.md` (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot and others).
 
-It is built for the person who juggles several projects across several kinds of work (automation workflows, forecasting models, data pipelines, dashboards) and whose team already keeps a wiki of business facts. The wiki tells an agent about the business. It doesn't remember that you tried a change last month and why it failed, who the project is for, which part of the system is done, or what you learned that the next project should reuse. The workbench does.
+Your team's wiki tells an agent about the business. It doesn't remember that you tried a change last month and why it failed, which part of the system is done, or what the next project should reuse. The workbench does.
 
 - Method: [Interpretable Context Methodology: Folder Structure as Agent Architecture](https://arxiv.org/abs/2603.16021) (Van Clief & McDermott). Folders carry the structure, plain markdown carries the state, and an agent reads only the files the current step needs.
 - Sibling skill: [icm-architect](https://github.com/RinDig/icm-architect), which designs any process into an ICM workspace. icm-workbench is one such workspace, made reusable.
@@ -31,8 +31,6 @@ Every line in a domain topic carries a label that the checker enforces:
 - **finding**: held up in one project, with the try linked.
 - **speculation**: not tested yet. Says why it's believed and names the try that would test it.
 
-That is what makes a guide for a teammate on another scope trustworthy: they can see which advice is proven, which is one result, and which is a hunch.
-
 ## It fits itself to each project
 
 No project type is built in. When you point the skill at a project, it reads what is there and decides two things from it:
@@ -47,18 +45,7 @@ No project type is built in. When you point the skill at a project, it reads wha
 | a data pipeline | `datasets.md` | who owns it and when it refreshes |
 | an app or service | `environments.md` | who can reach it |
 
-These are examples, not a menu: the project decides. When a second project needs the same register, it reuses the first one's columns, so the workbench fits your kinds of work a little better with every project you add.
-
-It also says no. A list the project already keeps in one place gets a pointer, not a second copy, and many projects end up with one register or none.
-
-Two test projects, each adopted by an agent that had only this skill to go on:
-
-| The project | Parts | Registers it built | Columns it chose for them |
-|---|---|---|---|
-| a forecasting research repo with git history | 7 | data inputs (21 rows) | known from, covers, used as |
-| a self-hosted assistant stack with no git, 19 workflows and 15 services | 7 | workflows, services, integrations | trigger, calls, file matches the running copy; port, starts with, memory; used by, signs in with, fails how |
-
-In the first it turned down ten other candidate lists, mostly because the project or its tries already held them.
+These are examples, not a menu. A list the project already keeps in one place gets a pointer, not a second copy, and many projects end up with one register or none.
 
 ## What it does
 
@@ -73,7 +60,7 @@ In the first it turned down ten other candidate lists, mostly because the projec
 | "write a guide for another team" | Share | turns a domain into a short, self-contained guide for one reader, with an "apply this to your scope" checklist and nothing private in it |
 | "what's on my plate", "where was I" | Status | active projects by work area, their next step, and tries waiting for an OK |
 
-It works with spec-driven development without freezing the spec. Each part page carries a short numbered list of requirements, each with how you would know it is met. A try names the requirement it tests. When a result shows a requirement was wrong, the agent asks before changing it and logs the change with the try as evidence, so the spec stays current and you can still read how it got there. `check` notes any requirement on an active part that nothing has tested yet.
+Each part page carries a short numbered list of requirements. A try names the requirement it tests, and a requirement changes only through a logged decision with the try as evidence, so the spec stays current and its history stays readable.
 
 Every mode ends at a check: the script rebuilds the indexes and validates the files, then you review what the mode lists for you. When you aren't there, the agent drafts, marks the pages as waiting for your review, and runs nothing.
 
@@ -107,7 +94,7 @@ workbench/
 └─ exports/             guides for other teams: products, regenerated, never linked into the workbench
 ```
 
-A project can be anything with parts: an n8n system with several sub-workflows, a model with data prep, features, training and evaluation stages, a pipeline, an app. The two projects above have different pages because they are different kinds of work. Neither layout was built in.
+The two projects have different pages because they are different kinds of work. Neither layout was built in.
 
 ## Install
 
@@ -139,11 +126,11 @@ The dry run lists every change before anything is written. The install:
 |---|---|
 | copies the skill to `.claude/skills/icm-workbench/` | Claude Code finds project skills there |
 | makes `workbench/` as its own git repo | your tries and decisions keep their own history, separate from the team's |
-| writes a marked block into `CLAUDE.local.md` that imports `@workbench/AGENTS.md` | Claude Code loads `CLAUDE.local.md` beside `CLAUDE.md`, so every session there sees your workbench. If the repo has an `AGENTS.md` and no `CLAUDE.md`, the block imports that too, because Claude Code stops reading `AGENTS.md` on its own once a `CLAUDE.local.md` exists. |
+| writes a marked block into `CLAUDE.local.md` that imports `@workbench/AGENTS.md` | Claude Code loads `CLAUDE.local.md` beside `CLAUDE.md`, so every session there sees your workbench. A repo's own `AGENTS.md` is imported too when it has no `CLAUDE.md`. |
 | lists those three paths in `.git/info/exclude` | a local ignore list that is never pushed: the team repo's `git status` stays clean |
-| installs a pre-commit guard | refuses any commit that stages your workbench, `CLAUDE.local.md` or the skill. An existing hook is left alone and the guard is written beside it with the one line that chains it in. A shared hooks folder (`core.hooksPath`) is skipped and reported. |
+| installs a pre-commit guard | refuses any commit that stages your workbench, `CLAUDE.local.md` or the skill. An existing hook is left alone. |
 
-**It never edits the team's tracked `CLAUDE.md`.** A changed tracked file shows up in every `git status`, gets in the way of `git pull --rebase` and the team's own publish scripts, and one careless `git add -A` would push your private notes to everyone. `CLAUDE.local.md` gives the same loading with none of that risk. The tradeoff: other agents (Codex, Cursor) don't read `CLAUDE.local.md`, so outside Claude Code you point them at `workbench/AGENTS.md` yourself.
+**It never edits the team's tracked files.** The tradeoff: other agents (Codex, Cursor) don't read `CLAUDE.local.md`, so outside Claude Code you point them at `workbench/AGENTS.md` yourself.
 
 Start Claude Code in the repo's root. Started in a subfolder, it may ask once to approve the workbench import; approve it, because a declined import stays off.
 
@@ -172,8 +159,8 @@ From a workbench (`python _tools/workbench.py ...`):
 | `new domain <slug>` / `new topic <domain> <slug> --kind <kind>` | stamps a domain or a topic |
 | `new guide <domain> <reader>` | stamps a guide for another team in `exports/` |
 | `index` | rebuilds every generated `_index.md` |
-| `check` | frontmatter, status values, work areas, verdicts, try dates, register columns, finding labels and evidence, template text left in a page that should be filled, broken links, self-contained exports; exits 1 on any problem |
-| `commit "<message>"` | rebuilds the indexes, runs the check, then commits. It refuses while the check fails, and it commits only when the workbench is its own git repo, never into a repo it merely sits inside. |
+| `check` | validates every page against the schema: frontmatter, labels and evidence, leftover template text, broken links; exits 1 on any problem |
+| `commit "<message>"` | rebuilds the indexes, runs the check, then commits. Only when the workbench is its own git repo. |
 | `status` | what's on your plate |
 
 From the skill folder: `init`, `install`, `uninstall` (with `--folder`, `--title`, `--dry-run`, `--no-git`, `--no-hook`).
