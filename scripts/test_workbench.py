@@ -373,6 +373,31 @@ class Requirements(Bench):
         set_field(path.parent.parent / "CONTEXT.md", "status", "paused")
         self.assertEqual(wb.untested(self.root), [])
 
+    def second_part(self, name="runtime"):
+        """Another part of the same project, with one requirement of its own."""
+        wb.new(self.root, "part", ["demo", name])
+        page = self.root / "projects" / "demo" / "parts" / name / "CONTEXT.md"
+        set_section(page, "Requirements", "- R1: starts in a second. Met when: the timer says so.")
+        return page
+
+    def test_a_try_can_test_a_requirement_on_another_part(self):
+        path = self.part_with_requirement()
+        self.second_part()
+        self.assertTrue(any("runtime" in n and "R1" in n for n in wb.untested(self.root)), wb.untested(self.root))
+        set_field(path, "tests", "[R1, runtime/R1]")
+        self.assertEqual(wb.check(self.root), [])
+        self.assertEqual(wb.untested(self.root), [])
+
+    def test_a_requirement_named_on_another_part_has_to_exist(self):
+        path = self.part_with_requirement()
+        self.second_part()
+        set_field(path, "tests", "[runtime/R7]")
+        problems = wb.check(self.root)
+        self.assertTrue(any("baseline.md" in p and "runtime/R7" in p for p in problems), problems)
+        set_field(path, "tests", "[nowhere/R1]")
+        problems = wb.check(self.root)
+        self.assertTrue(any("baseline.md" in p and "nowhere/R1" in p for p in problems), problems)
+
     def test_check_command_prints_notes_and_still_passes(self):
         self.part_with_requirement()
         r = subprocess.run([sys.executable, str(self.root / "_tools" / "workbench.py"), "check"],
@@ -463,6 +488,13 @@ class Find(Bench):
         self.assertIn("alpha", hits[0])
         self.assertIn("failed", hits[0])
         self.assertIn("retry-backoff.md", hits[0])
+
+    def test_find_takes_a_quoted_phrase_as_one_term(self):
+        path = self.try_note()
+        append(path, "\nThe run time went down after the change.\n")
+        self.assertEqual(len(wb.find(self.root, ["run time"])), 1)
+        self.assertEqual(wb.find(self.root, ["time run"]), [])
+        self.assertEqual(len(wb.find(self.root, ["time", "run"])), 1)
 
     def test_find_needs_every_word(self):
         self.two_projects()
@@ -739,6 +771,17 @@ class RequirementsTable(Bench):
         _, part = self.part_with_requirements()
         set_field(part, "status", "dropped")
         self.assertNotIn("## Requirements", self.index())
+
+    def test_a_try_on_another_part_shows_against_the_requirement_it_names(self):
+        path, _ = self.part_with_requirements()        # part "model", a done try "baseline" that worked
+        wb.new(self.root, "part", ["demo", "runtime"])
+        runtime = self.root / "projects" / "demo" / "parts" / "runtime" / "CONTEXT.md"
+        set_section(runtime, "Requirements", "- R1: starts in a second. Met when: the timer says so.")
+        set_field(path, "tests", "[runtime/R1]")
+        row = next(x for x in self.index().splitlines() if "starts in a second" in x)
+        self.assertIn("baseline.md", row)
+        self.assertIn("worked", row)
+        self.assertIn("not tested yet", self.row("R1"))   # the model part's own R1 was not named
 
     def test_index_with_the_table_still_passes_check(self):
         path, _ = self.part_with_requirements()

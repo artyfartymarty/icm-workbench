@@ -16,7 +16,7 @@ Before you start: if the workbench's work areas (in `AGENTS.md`) or its wiki pag
 
 ## 2. Find the parts
 
-Group the files by the job they do in the system. A part may hold several files, and one file may serve two parts. Aim for three to seven parts. A project still at the design stage may have only one or two: make a part for what has been started or planned in detail, and list the rest on the project page. With no code yet, group the jobs the design describes and map each part to its sections of the documents. Name them by job, never by file or tool. Keep requirements that one change will be judged against on the same part: a try can list only its own part's requirements in `tests:`.
+Group the files by the job they do in the system. A part may hold several files, and one file may serve two parts. Aim for three to seven parts. A project still at the design stage may have only one or two: make a part for what has been started or planned in detail, and list the rest on the project page. With no code yet, group the jobs the design describes and map each part to its sections of the documents. Name them by job, never by file or tool.
 
 What every part stands on (the runtime, the database, deployment, shared config) can be a part of its own. Work that cuts across the others then has a home.
 
@@ -39,7 +39,7 @@ For each try:
 2. Fill `description:` with the question it asked, in one line.
 3. Fill the Question, the Plan (what was done) and the Result. For "Success means", cite the bar if one was set before the run; otherwise write "not recorded before the run".
 4. Fill Why. Label a guess as a guess.
-5. Set `status: done` and a verdict. A fix that held is `worked`. If the outcome was never recorded, or the test could not be run, the verdict is `unclear` and Why starts by saying which. A change that is still in place but whose outcome was never recorded is `unclear` too. A run that changed nothing and only looked is judged like any other: `worked` if what it looked at was right, `failed` if it was not.
+5. Set `status: done` and a verdict. A fix that held is `worked`. If the outcome was never recorded, or the test could not be run, the verdict is `unclear` and Why starts by saying which. A change that is still in place but whose outcome was never recorded is `unclear` too. A run that changed nothing and only looked is judged like any other: `worked` if what it looked at was right, `failed` if it was not. An approach that did what it tested and was dropped for another reason is `worked`; why it was dropped is a decision.
 
 One try tests one change. A run that tested several variants becomes one try per variant, each with its own verdict; a screen of many candidates is one try whose Result gives the counts.
 

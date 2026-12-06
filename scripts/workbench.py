@@ -274,19 +274,25 @@ def _count(n: int, word: str) -> str:
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 
+def _names_requirement(front: dict, own_part: str, part: str, rid: str) -> bool:
+    """Whether a try lists requirement rid of the given part in tests: a bare id on its own part, part/id elsewhere."""
+    named = [str(x) for x in as_list(front.get("tests"))]
+    return f"{part}/{rid}" in named or (own_part == part and rid in named)
+
+
 def untested(root: Path) -> list:
     """Notes, not problems: requirements of active parts that no finished try names in its tests: field."""
     root = root.resolve()
     notes = []
     for p in projects(root):
+        done = [(part.name, f) for part in parts(p) for f in (read_note(t)[0] for t in tries(part))
+                if f.get("status") == "done"]
         for part in parts(p):
             front, body = read_note(part / "CONTEXT.md")
             if front.get("status") != "active":
                 continue
-            fronts = [read_note(t)[0] for t in tries(part)]
-            tested = {r for f in fronts if f.get("status") == "done" for r in as_list(f.get("tests"))}
             for rid in requirement_ids(body):
-                if rid not in tested:
+                if not any(_names_requirement(f, own, part.name, rid) for own, f in done):
                     where = (part / "CONTEXT.md").relative_to(root).as_posix()
                     notes.append(f"{where}: requirement {rid} has no finished try that tests it")
     return notes
@@ -477,13 +483,14 @@ def _project_index(project: Path) -> Path:
     if not parts(project):
         lines.append("| (no parts yet: `python _tools/workbench.py new part " + project.name + " <part>`) | | | | | | |")
     req_rows = []
+    notes = [(part.name, t, *read_note(t)) for part in parts(project) for t in tries(part)]
     for part in parts(project):
         pf, pbody = read_note(part / "CONTEXT.md")
         if pf.get("status") == "dropped":
             continue
-        notes = [(t, *read_note(t)) for t in tries(part)]
         for rid, text in requirements(pbody):
-            naming = [(str(tf.get("date") or ""), t, tf, tb) for t, tf, tb in notes if rid in as_list(tf.get("tests"))]
+            naming = [(str(tf.get("date") or ""), t, tf, tb) for own, t, tf, tb in notes
+                      if _names_requirement(tf, own, part.name, rid)]
             done = sorted((n for n in naming if n[2].get("status") == "done"), key=lambda n: (n[0], n[1].name))
             planned = sorted((n for n in naming if n[2].get("status") == "planned"), key=lambda n: (n[0], n[1].name))
             if done:
@@ -761,9 +768,16 @@ def check(root: Path) -> list:
                     bad(t, "'date' should be YYYY-MM-DD")
                 elif date and not t.name.startswith(date):
                     bad(t, f"file name should start with its date ({date})")
-                for rid in as_list(tf.get("tests")):
-                    if rid not in requirement_ids(pbody):
-                        bad(t, f"tests: '{rid}' is not a requirement on parts/{part.name}/CONTEXT.md")
+                for rid in (str(x) for x in as_list(tf.get("tests"))):
+                    other, slash, oid = rid.rpartition("/")
+                    if not slash:
+                        if rid not in requirement_ids(pbody):
+                            bad(t, f"tests: '{rid}' is not a requirement on parts/{part.name}/CONTEXT.md "
+                                   f"(one on another part is written <part>/{rid})")
+                    elif not (p / "parts" / other / "CONTEXT.md").is_file():
+                        bad(t, f"tests: '{rid}' names a part this project does not have")
+                    elif oid not in requirement_ids(read_note(p / "parts" / other / "CONTEXT.md")[1]):
+                        bad(t, f"tests: '{rid}' is not a requirement on parts/{other}/CONTEXT.md")
                 if tf.get("part") and tf.get("part") != part.name:
                     bad(t, f"'part: {tf.get('part')}' but the file is in parts/{part.name}/")
                 if tf.get("status") == "done":

@@ -22,6 +22,7 @@ For each answer:
 - **Move the question** from "Open questions" to "Answered questions" at the end of the project page, keeping its id, and add the date and the answer in one line: `- Q3: <the question> Answered YYYY-MM-DD: <the answer, or where on the page it now lives>`. Add the section if the page has none.
 - **If the answer is a choice between alternatives**, it is a decision: add a `decisions.md` entry, decided by the person, dated today.
 - **If the person doesn't know either**, the question stays open. Add who might know, if they say.
+- **If the answer raises something new**, add that as a new question with the next id.
 
 Write down what they said, not a tidier version of it. If an answer contradicts a page, say so and ask which is right.
 
@@ -33,7 +34,7 @@ Recovered tries and decisions are drafts until the review closes. Don't ask the 
 
 - Correct in place what they say is wrong. Until the review closes, a draft is yours to correct.
 - Where they confirm who decided something, write it: "the person (confirmed YYYY-MM-DD)", or the name or role they give.
-- An attempt they remember that is not written up becomes a try, as in Adopt's step 3, or a line under "Older attempts not yet written up".
+- An attempt they remember that is not written up becomes a try, as in Adopt's step 3, or a line under "Older attempts not yet written up". Date it as they say. When they give only a rough day, use it and start the Result with "Around this date, as the person recalls". A decision that comes to light this way goes into `decisions.md` at its date.
 - What they can't confirm stays as it is, with its question open.
 
 ## 4. Settle what was proposed

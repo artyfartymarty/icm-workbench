@@ -76,7 +76,7 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 - `index`: rebuild every generated `_index.md`. A project's index lists its parts, each requirement with the latest try that tested it, its registers, its latest tries and the pages still marked as drafts.
 - `check`: frontmatter, status values, work areas, register columns, finding labels and evidence, requirement and question ids, try dates, draft lines left on a reviewed page, template text left in a page that should be filled, and links that must resolve. It also prints notes that don't fail it: requirements nothing has tested, pages older than their newest finished try, and active projects with nothing recorded for 30 days.
 - `status`: what's on your plate: each project's next step and open questions, tries waiting for an OK, and drafts waiting for review.
-- `find <words>`: every try and decision, in any project, that mentions all the words, with its verdict. Run it before planning a try.
+- `find <words>`: every try and decision, in any project, that mentions all the words, with its verdict. Words inside quotes are matched as one phrase. Run it before planning a try.
 - `new project|part|try|register|domain|topic|guide`: stamps a template and never overwrites.
 - `commit "<message>"`: rebuilds the indexes, runs the check and commits, only if the check passes and the workbench is its own git repo.
 

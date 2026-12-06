@@ -14,7 +14,7 @@ description: {{description}}
 
 ## Requirements
 
-What must be true of this part, each with an id. Change one only through a decision that says why.
+What must be true of this part, each with an id. Change one only through a decision that says why, unless this page is still a draft under review.
 
 - R1: {what must be true}. Met when: {how you would know}
 
