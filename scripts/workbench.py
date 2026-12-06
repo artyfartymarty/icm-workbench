@@ -41,7 +41,7 @@ except Exception:
     pass
 
 SKILL_NAME = "project-logbook"
-VERSION = "0.1.0"  # the one place the version lives; CHANGELOG.md leads with it
+VERSION = "0.2.0"  # the one place the version lives; CHANGELOG.md leads with it
 PROJECT_STATUS = ["active", "idea", "paused", "done", "dropped"]
 PART_STATUS = ["active", "paused", "done", "dropped"]
 TRY_STATUS = ["planned", "done", "dropped"]
@@ -145,7 +145,9 @@ def section(body: str, name: str) -> str:
 
 
 def count_bullets(text: str) -> int:
-    return sum(1 for line in text.splitlines() if re.match(r"^\s*[-*]\s+(?!\[ \]\s*$)\S", line))
+    """Bullets that say something: an empty checkbox, or a line that only says there are none, is not one."""
+    said = re.compile(r"^\s*[-*]\s+(?!\[ \]\s*$)(?!none(?:\s+\w+){0,2}[.!]?\s*$)\S", re.I)
+    return sum(1 for line in text.splitlines() if said.match(line))
 
 
 def as_list(value) -> list:
@@ -664,8 +666,10 @@ def _label_blocks(body: str):
         yield m.group(2).lower(), "\n".join(block)
 
 
-def check(root: Path) -> list:
+def check(root: Path, at: str = "") -> list:
+    """Every problem in the workbench, one line each. at is the clock time (YYYY-MM-DD HH:MM): now, unless given."""
     root = root.resolve()
+    at = at or now()
     problems = []
 
     def bad(path: Path, msg: str):
@@ -829,6 +833,11 @@ def check(root: Path) -> list:
         for key in _misread_front(md):
             bad(md, f"frontmatter '{key}' needs double quotes around its value: other tools read an unquoted "
                     f"': ', ' #' or a leading symbol as YAML structure")
+        # A stamp is read from the clock. One that is ahead of it was estimated; a date alone is held to the day.
+        stamp = str(read_note(md)[0].get("updated") or "")
+        if STAMP.match(stamp) and stamp > at[:len(stamp)]:
+            bad(md, f"'updated: {stamp}' is later than the clock ({at}): take the time from the clock, never from "
+                    f"an estimate, or write the date alone")
         in_exports = exports in md.resolve().parents
         if in_exports:
             unfilled(md, md.read_text(encoding="utf-8-sig", errors="replace"), fix="fill it or delete the line")
@@ -1249,8 +1258,14 @@ def main(argv=None) -> int:
         if a.command == "init":
             if len(a.names) != 1:
                 raise WorkbenchError("usage: init FOLDER")
-            made = init(Path(a.names[0]), a.title)
-            print(f"workbench ready in {Path(a.names[0]).resolve()} ({len(made)} files written)")
+            target = Path(a.names[0])
+            existed = (target / "AGENTS.md").is_file() and (target / "projects").is_dir()
+            made = init(target, a.title)
+            if existed:  # init on a workbench that exists is how a standalone one is updated
+                print(f"workbench updated in {target.resolve()} to {SKILL_NAME} {VERSION} "
+                      f"({len(made)} files written); every note is kept")
+                return 0
+            print(f"workbench ready in {target.resolve()} ({len(made)} files written)")
             print("next: open AGENTS.md, fill _shared/wiki.md, then: python _tools/workbench.py new project <slug> --area <area>")
             return 0
         if a.command in ("install", "uninstall"):

@@ -61,7 +61,7 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 9. **Load only what the step needs.** Keep a step to its pages, its part, and the topics it cites, under about 8,000 tokens. Never read every project. The modes that survey are the exception: Adopt's inventory, Shape run on its own, Distill gathering tries, and Share reading one domain. They read in several passes, indexes and headings first, then only the sections they need.
 10. **Record who decided.** A decision says who made it. An agent's suggestion, yours included, is never written down as the person's decision.
 11. **If the person isn't there, draft and say so.** Where a mode says to propose and wait:
-    - Write the draft, and add one open question to the project page asking for the review.
+    - Write the draft, and add one open question to the project page asking for the review. It asks for the review and nothing else: anything else you need confirmed is a question of its own.
     - Mark each page you drafted, `decisions.md` included, with one line under its heading: "Draft, waiting for review (open question Q<n>)." Tries and `ideas.md` don't take the line: a recovered try is covered by its project's question, and a planned try is marked by its status alone.
     - Where a step needs something only the person knows, such as their work areas, and no answer is on file, stop that step and report it.
     - A draft is never recorded as approved, and a planned try is never run.
@@ -74,13 +74,13 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 `scripts/workbench.py` is standard-library Python 3 (tested on 3.11 and 3.14). Setup copies it into the workbench as `_tools/workbench.py`, and every command runs from the workbench root:
 
 - `index`: rebuild every generated `_index.md`. A project's index lists its parts, each requirement with the latest try that tested it, its registers, its latest tries and the pages still marked as drafts.
-- `check`: frontmatter, status values, work areas, register columns, finding labels and evidence, requirement and question ids, try dates, draft lines left on a reviewed page, template text left in a page that should be filled, and links that must resolve. It also prints notes that don't fail it: requirements nothing has tested, pages older than their newest finished try, and active projects with nothing recorded for 30 days.
+- `check`: frontmatter, status values, work areas, register columns, finding labels and evidence, requirement and question ids, try dates, an `updated:` stamp later than the clock, draft lines left on a reviewed page, template text left in a page that should be filled, and links that must resolve. It also prints notes that don't fail it: requirements nothing has tested, pages older than their newest finished try, and active projects with nothing recorded for 30 days.
 - `status`: what's on your plate: each project's next step and open questions, tries waiting for an OK, and drafts waiting for review.
 - `find <words>`: every try and decision, in any project, that mentions all the words, with its verdict. Words inside quotes are matched as one phrase. Run it before planning a try.
 - `new project|part|try|register|domain|topic|guide`: stamps a template and never overwrites.
 - `commit "<message>"`: rebuilds the indexes, runs the check and commits, only if the check passes and the workbench is its own git repo.
 
-From the skill folder itself, `init` makes a standalone workbench and `install` injects one into a git repo. An agent without a shell copies templates by hand and checks links by reading them.
+From the skill folder itself, `init` makes a standalone workbench and `install` injects one into a git repo. Running either again updates the workbench it made and keeps every note. An agent without a shell copies templates by hand and checks links by reading them.
 
 ## Where it doesn't fit
 

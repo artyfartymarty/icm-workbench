@@ -29,6 +29,8 @@ python scripts/workbench.py init <folder> --title "<name>"
 
 Then, with the person's OK, run `git init` there: tries and decisions are history worth keeping. If the person isn't there, skip it and say so in your report.
 
+Running `init` on the same folder again updates `_tools/` and `_templates/`, updates the rules page unless the person edited it, and keeps every note.
+
 After either placement:
 
 1. Fill `_shared/wiki.md`. Ask how they look things up in the team wiki and what the ids look like. If there is no team wiki, write "none".

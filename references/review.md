@@ -47,8 +47,8 @@ Recovered tries and decisions are drafts until the review closes. Don't ask the 
 ## 5. Close the review
 
 1. Remove the draft line from every page the person reviewed. A page they did not reach keeps it, and the question it names stays open.
-2. When no page of the project carries the line, move the question that asked for the review to "Answered questions". Then add one `decisions.md` entry headed `## YYYY-MM-DD: Reviewed the drafted pages`, decided by the person, saying what was corrected and what is still open. From this entry on, the project's tries and decisions are history: added to, never rewritten.
-3. Ask what the next step is and set `next:`. Change `status:` if they say the 30-day guess was wrong. Set `updated:` on each page you changed.
+2. When no page of the project carries the line, move the question that asked for the review to "Answered questions". If it asked for anything else that got no answer, open a new question for that first. Then add one `decisions.md` entry headed `## YYYY-MM-DD: Reviewed the drafted pages`, decided by the person, saying what was corrected and what is still open. From this entry on, the project's tries and decisions are history: added to, never rewritten.
+3. Ask what the next step is and set `next:`. If they asked you to close and named none, set `next:` to what the pages say comes next and name it in your report, for them to change. Change `status:` if they say the 30-day guess was wrong. Set `updated:` on each page you changed.
 
 ## 6. Check
 

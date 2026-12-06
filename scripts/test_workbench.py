@@ -154,6 +154,24 @@ class InitAndIndex(Bench):
         wb.init(self.root, "Other title")
         self.assertIn("my own line", agents.read_text(encoding="utf-8"))
 
+    def test_a_topic_that_says_none_yet_has_no_open_question(self):
+        topic = self.topic()
+
+        def counted():
+            wb.build_indexes(self.root)
+            index = (topic.parent / "_index.md").read_text(encoding="utf-8")
+            row = next(line for line in index.splitlines() if "backtests.md" in line)
+            return row.rstrip().rstrip("|").rsplit("|", 1)[-1].strip()
+
+        set_section(topic, "Open questions", "- None yet.")
+        self.assertEqual(counted(), "0")
+        set_section(topic, "Open questions", "- None.")
+        self.assertEqual(counted(), "0")
+        set_section(topic, "Open questions", "- None of the tries ran on weekly data: does it hold there?")
+        self.assertEqual(counted(), "1")
+        set_section(topic, "Open questions", "- Does it hold on weekly data?\n- Which fold size is too small?")
+        self.assertEqual(counted(), "2")
+
 
 class Checks(Bench):
     def test_done_try_needs_verdict(self):
@@ -576,6 +594,37 @@ class Stale(Bench):
         set_field(project, "updated", "2026-01-12 9am")
         self.assertTrue(any("updated" in x for x in wb.check(self.root)))
 
+    def test_an_updated_time_later_than_the_clock_fails_check(self):
+        _, project, part = self.project_with_try()
+        set_field(project, "updated", "2026-01-12")
+        set_field(part, "updated", "2026-01-12 10:30")                       # written by guess, half an hour ahead
+        problems = wb.check(self.root, at="2026-01-12 10:00")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("parts/model/CONTEXT.md", problems[0])
+        self.assertIn("later than the clock", problems[0])
+        self.assertEqual(wb.check(self.root, at="2026-01-12 10:30"), [])     # the minute it names has come
+
+    def test_an_updated_date_with_no_time_is_held_to_the_day(self):
+        _, project, part = self.project_with_try()
+        set_field(part, "updated", "2026-01-12")
+        set_field(project, "updated", "2026-01-13")                          # a day that has not come
+        problems = wb.check(self.root, at="2026-01-12 23:59")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith("projects/demo/CONTEXT.md"), problems)
+        self.assertEqual(wb.check(self.root, at="2026-01-13 00:00"), [])
+
+    def test_a_topic_stamped_ahead_of_the_clock_fails_too(self):
+        topic = self.topic()
+        set_field(topic, "updated", "2026-01-12 10:30")
+        self.assertEqual(wb.check(self.root, at="2026-01-12 10:30"), [])
+        problems = wb.check(self.root, at="2026-01-12 10:00")
+        self.assertTrue(any("backtests.md" in p and "later than the clock" in p for p in problems), problems)
+
+    def test_pages_stamped_by_new_are_never_ahead_of_the_clock(self):
+        self.project_with_try()
+        self.topic()
+        self.assertEqual(wb.check(self.root), [])
+
     def test_a_page_stamped_with_a_time_can_still_be_stale(self):
         _, project, part = self.project_with_try()
         set_field(project, "updated", "2026-01-01 08:00")
@@ -836,6 +885,20 @@ class CommandLine(Bench):
         r = self.run_tool("new", "project", "demo", "--area", "reporting")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue((self.root / "projects" / "demo" / "CONTEXT.md").is_file())
+
+    def test_init_on_a_workbench_that_exists_says_it_was_updated(self):
+        def init(folder):
+            r = subprocess.run([sys.executable, wb.__file__, "init", str(folder)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout
+
+        first = init(Path(self.tmp.name) / "fresh")
+        self.assertIn("workbench ready", first)
+        self.assertIn("fill _shared/wiki.md", first)                 # the first-time steps
+        again = init(self.root)
+        self.assertIn("workbench updated", again)
+        self.assertIn(wb.VERSION, again)
+        self.assertNotIn("fill _shared/wiki.md", again)              # nothing to set up a second time
 
 
 @unittest.skipUnless(HAS_GIT, "git is not installed")

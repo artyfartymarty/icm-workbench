@@ -4,6 +4,24 @@ What changed in each version. The version number lives in `scripts/workbench.py`
 
 Numbers follow semantic versioning. Below 1.0 the file shapes and commands may still change between versions.
 
+## 0.2.0 (2026-12-06)
+
+Rehearsed end to end before release: fresh agents took two small throwaway projects through the whole loop (Adopt, Start, Review, tries, a requirement change, and a Distill across both). Where they had to guess, the instructions now say what to do.
+
+- **Review mode.** The person goes through what was drafted: answers are written onto the pages, recovered tries and decisions are corrected, and the draft lines come off. Nothing counts as approved before it.
+- Questions carry ids that are never reused (`- Q3: ...`). An answered question moves to "Answered questions" with its date and answer.
+- `status` and the project list show the drafts waiting for review beside the tries waiting for an OK.
+- Each project's index holds a requirements table (every requirement with the latest try that tested it and that try's verdict) and names the pages still marked as drafts.
+- A try can test a requirement on another part of its project, written `<part>/R1`.
+- A requirement that is taken off keeps its id: `- R1: dropped YYYY-MM-DD. Was: ...`.
+- `check` also fails an `updated:` stamp later than the clock, a draft line whose question was answered, and a question id that sits in both lists.
+- `find` matches words inside quotes as one phrase.
+- Links are taken out of text copied into an index, where they would point somewhere else.
+- A topic whose Open questions say "None yet." is counted as having none.
+- `init` on a workbench that exists says it updated it: that is how a standalone workbench is updated.
+- Adopt confirms it left the project untouched with git commands that write nothing to the repo (`git --no-optional-locks status --porcelain`). Plain `git status` and `git diff` refresh the index file.
+- The instructions for every mode were tidied into shorter steps.
+
 ## 0.1.0 (2026-12-06)
 
 The first numbered version.

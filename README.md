@@ -85,6 +85,8 @@ To keep the workbench standalone instead:
 python project-logbook/scripts/workbench.py init path/to/workbench
 ```
 
+Run `init` on the same folder again to update it; your notes are kept.
+
 Then ask your agent to "adopt this project", "start a project", or "what's on my plate".
 
 ## What's inside

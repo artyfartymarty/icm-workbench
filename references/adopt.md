@@ -95,7 +95,7 @@ Follow [shape.md](shape.md): find what this project has many of, and give each k
 
 ## 7. Mark the drafts, then check
 
-Everything Adopt writes is a draft until the person has reviewed it, whether or not they are there now. Add one open question to the project page asking for that review. Then put the draft line (rule 11) under the heading of the project page, each part page, `decisions.md` and each register.
+Everything Adopt writes is a draft until the person has reviewed it, whether or not they are there now. Add one open question to the project page asking for that review, and for nothing else. Then put the draft line (rule 11) under the heading of the project page, each part page, `decisions.md` and each register.
 
 Run `python _tools/workbench.py index`, then `check`, and fix every problem. `check` also flags template text left in the project page, a part page, a register or a done try.
 
