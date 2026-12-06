@@ -719,7 +719,7 @@ def new(root: Path, what: str, names: list, area: str = "", kind: str = "", date
         _check_slug(project, slug)
         if slug in RESERVED:
             raise WorkbenchError(f"'{slug}' is reserved for the project's own pages; name the register after "
-                                 f"the kind of thing it lists, like inputs or integrations")
+                                 f"the kind of thing it lists")
         base = root / "projects" / project
         if not (base / "CONTEXT.md").is_file():
             raise WorkbenchError(f"no project '{project}'; make it with: new project {project}")

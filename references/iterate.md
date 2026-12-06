@@ -24,7 +24,7 @@ Run it the way the project already runs things: its code, its tools, its environ
    - a register row, if the try added, changed or dropped something a register lists: update the row and link the try in it
    - the project's `next:` and `updated:`
 3. **Flag what it informs.** If the try bears on a domain topic, add `domain/topic` to `informs:` and offer Distill.
-4. **Ask whether the project has outgrown its pages.** Look at what this try brought in. If it added a job no part covers, that is a candidate part. If it added one more of a kind of thing that now passes the tests in [shape.md](shape.md), step 2, that is a candidate register. Ask the person in one line, for example "This is the fifth outside system it calls; want an integrations register?" Create nothing without their yes. Record the answer in `decisions.md` either way, and don't ask again about a kind they turned down unless something changed.
+4. **Ask whether the project has outgrown its pages.** Look at what this try brought in. If it added a job no part covers, that is a candidate part. If it added one more of a kind of thing that now passes the tests in [shape.md](shape.md), step 2, that is a candidate register. Ask the person in one line that names the kind and how many there are now. Create nothing without their yes. Record the answer in `decisions.md` either way, and don't ask again about a kind they turned down unless something changed.
 5. **Check.** Run `index`, then `check`. Check fails a done try that still has template text such as `{What this try should tell us.}`. Then save with `python _tools/workbench.py commit "<what the try found>"`.
 
 If a try is abandoned before it runs, set `status: dropped` and add one line saying why.

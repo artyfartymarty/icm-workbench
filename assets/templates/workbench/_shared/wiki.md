@@ -4,7 +4,7 @@ Fill this in once per machine. If your team has no wiki, write "none" as the loc
 
 - Location: {{wiki_location}}
 - How to look something up: {fill in: the wiki's own skill or command, or "read its README first"}
-- Id format: {fill in: how an entity is named, e.g. `<segment>/<slug>`}
+- Id format: {fill in: how an entity is named}
 - In a session: start your agent where it can see the wiki. With Claude Code, if this workbench sits beside the wiki rather than inside it, run `claude --add-dir <wiki path>`, which also loads that folder's `.claude/skills/`.
 
 Rules:

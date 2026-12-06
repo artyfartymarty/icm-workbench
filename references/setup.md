@@ -27,12 +27,12 @@ Running install again updates the skill, `_tools/` and `_templates/`, updates th
 python scripts/workbench.py init <folder> --title "<name>"
 ```
 
-Then, with the person's OK, run `git init` there: tries and decisions are history worth keeping.
+Then, with the person's OK, run `git init` there: tries and decisions are history worth keeping. If the person isn't there, skip it and say so in your report.
 
 After either placement:
 
 1. Fill `_shared/wiki.md`. Ask how they look things up in the team wiki and what the ids look like. If there is no team wiki, write "none".
-2. Ask for their work areas, the functions they juggle (for example forecasting, automation, reporting). Write them under "My work areas" in the workbench's `AGENTS.md`, one per line. These are the `area:` values projects use.
+2. Ask for their work areas, the functions they juggle. Write them under "My work areas" in the workbench's `AGENTS.md`, one per line. These are the `area:` values projects use.
 3. Run `python _tools/workbench.py check` from the workbench. It must pass on the empty workbench. Then save with `python _tools/workbench.py commit "Set up the workbench"`. It commits only when the workbench is its own git repo, and says so when it isn't.
 4. Tell them how to start a session. Inside a repo: start the agent in the repo's root as usual. Started in a subfolder, Claude Code may ask once to approve the workbench import; a declined import stays off. Standalone beside the wiki: start in the workbench; with Claude Code, `claude --add-dir <wiki path>` also loads the wiki's skills.
 
@@ -43,8 +43,8 @@ After either placement:
    - Who are the stakeholders, what do they want, and how do they judge it?
    - What does done mean?
    - Which area is it in?
-   - What parts does the system have: stages, sub-workflows, components? One part is fine to start.
-   - What does it have many of, such as integrations, data inputs, datasets or environments?
+   - What parts does the system have? One part is fine to start.
+   - What does it have many of?
    - Which domains does it draw on?
 2. Run `python _tools/workbench.py new project <slug> --area <area>`, then `new part <slug> <part>` for each part. The area is one of the work areas in `AGENTS.md`. Each heading is stamped from its slug: rewrite it in plain words.
 3. Fill the project page. Fill each part's page: its `description:`, what it does, its requirements (ask what must be true of the part and how they would know; a few lines, or "none stated yet"), where it stands ("not started" is a fine answer), and its inputs and outputs. Where the person doesn't know yet, write `unknown` and add an open question. Put the first things worth trying into each part's `ideas.md`.

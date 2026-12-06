@@ -8,7 +8,7 @@ My workbench: every project I work on, what I tried in each and why it worked or
 |---|---|
 | `projects/` | one folder per project. [The list](projects/_index.md) shows status and next step, grouped by work area. |
 | `projects/<p>/parts/<part>/` | one part of a project's system: its page, `ideas.md` and `tries/` |
-| `projects/<p>/<register>.md` | a register: one table of something that project has many of, such as its integrations or data inputs. The project's `_index.md` lists them. |
+| `projects/<p>/<register>.md` | a register: one table of something that project has many of. The project's `_index.md` lists them. |
 | `domains/` | what I learned across projects: one folder per domain, one note per topic. [The list](domains/_index.md). |
 | `exports/` | guides made from a domain for other teams. Regenerated, never the source. |
 | `_shared/wiki.md` | how to reach the team wiki for business facts |
@@ -20,7 +20,7 @@ File shapes, status values and rules: [CONTEXT.md](CONTEXT.md).
 
 The functions I juggle. They are the `area:` values projects use, and the project list is grouped by them.
 
-- unknown: ask me at setup, then replace this line with one area per line (for example forecasting, automation, reporting)
+- unknown: ask me at setup, then replace this line with one area per line
 
 ## Route by task
 

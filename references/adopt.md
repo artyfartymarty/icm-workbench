@@ -1,24 +1,24 @@
 # Adopt an existing project
 
-Bring a project that already exists into the workbench. It could be a repo, a folder of notebooks, an automation stack with several workflows and services, or a pile of documents, with or without git. Adopt reads the project and writes only inside the workbench. The project itself is never run, edited, moved or deleted, and neither is any system it talks to.
+Bring a project that already exists into the workbench. It may be code, documents or both, with or without git. Adopt reads the project and writes only inside the workbench. The project itself is never run, edited, moved or deleted, and neither is any system it talks to.
 
 Before you start: if the workbench's work areas (in `AGENTS.md`) or its wiki page (`_shared/wiki.md`) are still unfilled, ask the person and fill them ([setup.md](setup.md), "After either placement"). `check` fails on them once a project exists.
 
 ## 1. Inventory (read-only)
 
 - **List the tree.** Skip `.git`, virtual environments, `node_modules`, build output, caches, model files and bulk data. Note what each area holds: code, results, data, docs, config or notes.
-- **Leave secrets closed.** Don't open a file whose name says it holds secrets: `.env`, anything named for a login, credential, secret, token or key, and key or certificate files. List them by name. In a file that mixes settings with secrets, such as a compose or CI file, search for the lines you need instead of reading it whole.
-- **Read the entry points.** That means the README, docs, handoff or notes files, the top of each main script, and the test names. For a long document, list its headings first (`grep -n "^#"`), then read the sections that hold history, results and next steps. For an exported workflow or another machine-written file, read its structure: the trigger, the step names and the systems it calls. Skip the parameter values.
-- **Read the history.** With git, start with `git log --reverse --format="%h %ad %s" --date=short` and use `git show --stat <hash>` for the commits that changed direction. Without git, the history is in dated notes and handoffs, changelogs, dated result files, backup or versioned file names (`config.bak-2026-03-04`, `step3b.py`), timestamps inside exports, and last of all file dates. Say on the project page which of these you used. Also read any notes elsewhere the person points to, such as a notes app, a ticket or a wiki page.
+- **Leave secrets closed.** Don't open a file whose name says it holds secrets: `.env`, anything named for a login, credential, secret, token or key, and key or certificate files. List them by name. In a file that mixes settings with secrets, search for the lines you need instead of reading it whole.
+- **Read the entry points.** That means the README, docs, handoff or notes files, the top of each main script, and the test names. For a long document, list its headings first (`grep -n "^#"`), then read the sections that hold history, results and next steps. For a machine-written file, read its structure and skip the parameter values.
+- **Read the history.** With git, start with `git log --reverse --format="%h %ad %s" --date=short` and use `git show --stat <hash>` for the commits that changed direction. Without git, the history is in dated notes and handoffs, changelogs, dated result files, backup or versioned file names, timestamps inside exports, and last of all file dates. Say on the project page which of these you used. Also read any notes elsewhere the person points to.
 - **Check the size.** The inventory may span several reads; the budget in rule 9 applies to each page you write, not to the inventory. If the project is too large even so, ask which part to adopt first. If the person isn't there to ask, adopt the parts with the most history first and list the rest as an open question.
 - **Read-only git only.** Use `git log`, `git show`, `git diff` and `git ls-files`. Not `git status`: it can rewrite the index file.
 - **Note the state you found.** Without git, write down the newest modified time in the project (bulk folders aside) before you read on, so step 7 can confirm nothing changed.
 
 ## 2. Find the parts
 
-Group the files by the job they do in the system: data, features, model, evaluation and delivery for a model, or intake, routing and notification for an automation. A part may hold several workflows, services and scripts, and one file may serve two parts. Aim for three to seven parts. A project still at the design stage may have only one or two: make a part for what has been started or planned in detail, and list the rest on the project page. With no code yet, group the jobs the design describes and map each part to its sections of the documents. Name them by job, never by file, workflow or container.
+Group the files by the job they do in the system. A part may hold several files, and one file may serve two parts. Aim for three to seven parts. A project still at the design stage may have only one or two: make a part for what has been started or planned in detail, and list the rest on the project page. With no code yet, group the jobs the design describes and map each part to its sections of the documents. Name them by job, never by file or tool.
 
-What every part stands on (the runtime, the database, deployment, shared config) can be a part of its own, such as `platform`. Work that cuts across the others then has a home.
+What every part stands on (the runtime, the database, deployment, shared config) can be a part of its own. Work that cuts across the others then has a home.
 
 Create the project with `python _tools/workbench.py new project <slug> --area <area>`, then make each part with `new part <slug> <part>`. Each page's heading is stamped from its slug: rewrite it in plain words. In the project page's Sources section, write a table with one row per part: the part, then its files and folders. That table is the map from the workbench back to the code.
 
@@ -29,7 +29,7 @@ A try is anything attempted that had an outcome: an experiment, a variant, a fix
 - commits such as "try X", "revert", "switch to" or "drop"
 - result files and printed outputs
 - notes or handoffs saying something like "didn't work", "worse than" or "bugs hit"
-- versions or backups of the same file (`step3.py` and `step3b.py`, or `config.bak-before-retries`)
+- versions or backups of the same file
 - things still present but switched off or commented out
 - rules that were fixed before a run
 
@@ -39,7 +39,7 @@ For each try:
 2. Fill `description:` with the question it asked, in one line.
 3. Fill the Question, the Plan (what was done) and the Result. For "Success means", cite the bar if one was set before the run; otherwise write "not recorded before the run".
 4. Fill Why. Label a guess as a guess.
-5. Set `status: done` and a verdict. A fix that held is `worked`. If the outcome was never recorded, or the test could not be run, the verdict is `unclear` and Why starts by saying which.
+5. Set `status: done` and a verdict. A fix that held is `worked`. If the outcome was never recorded, or the test could not be run, the verdict is `unclear` and Why starts by saying which. A change that is still in place but whose outcome was never recorded is `unclear` too.
 
 One try tests one change. A run that tested several variants becomes one try per variant, each with its own verdict; a screen of many candidates is one try whose Result gives the counts.
 
@@ -51,15 +51,15 @@ Until the person has reviewed them, the tries and decisions you recover are draf
 
 ## 4. Recover decisions and open questions
 
-- **Decisions** are choices that closed off alternatives: a model picked, a source dropped, a rule fixed in advance. Add each to `decisions.md` with its date, evidence and "Decided by". Head an undated one `## Date not recorded (on or before YYYY-MM-DD): <title>`. If the record shows an agent or tool proposed it, say so; if you can't tell who decided, write `unknown`. If the only evidence that the person decided is a note someone else wrote, an agent included, write "the person, according to" and the file, and ask them to confirm.
+- **Decisions** are choices that closed off alternatives: a model picked, a source dropped, a rule fixed in advance. Add each to `decisions.md` with its date, evidence and "Decided by". Head an undated one `## Date not recorded (on or before YYYY-MM-DD): <title>`. If the record shows an agent or tool proposed it, say so; if you can't tell who decided, write `unknown`. If someone other than the person decided, such as the project's author, name them or their role. If the only evidence that the person decided is a note someone else wrote, an agent included, write "the person, according to" and the file, and ask them to confirm.
 - **Open questions** are anything you could not find, such as the objective, the stakeholders, or why a choice was made. Write `unknown` in the page and add a numbered question to the project page's Open questions; part pages refer to it by number. Merge unknowns that one answer would settle. Never fill a gap with a plausible guess.
-- **Recovered but unconfirmed.** If the sources suggest an answer, such as an objective stated in an old README, write it with its source, mark it "(unconfirmed)", and add a question asking the person to confirm it.
+- **Recovered but unconfirmed.** If the sources suggest an answer, write it with its source, mark it "(unconfirmed)", and add a question asking the person to confirm it.
 
 ## 5. Draft the pages
 
-- **The project page.** Fill the objective, stakeholders, done means and area. A project nobody else has a stake in, such as a personal tool, says so: the stakeholder is the person, and Business context is "none". Set `source:` to the project's main path and list other sources under Sources. Set `status:` from the last commit or dated note: `active` if within 30 days, otherwise `paused`. Status says whether the project is being worked on, not whether it is running. If the person's own notes say otherwise, keep the 30-day value and add an open question. Set `next:` to "Review adopted pages and answer open questions".
-- **Each part page.** Fill `description:` and every section: What it does, Requirements, Where it stands, Inputs and outputs, Open questions. Write a requirement only where the project states one, such as a spec, an acceptance test or a bar fixed before a run, and cite it. Otherwise write "none stated yet" and add an open question. Never invent a requirement from what the code happens to do. If the project has its own spec, don't copy it: take only the bars a try would be judged against (acceptance or exit criteria and hard constraints), about five per part at most, and point to the spec for the rest. If the source states a rule but not how to tell it is met, write "Met when: unknown" and add an open question. Give it the status that fits: `active` if it is being worked on, `done` if it does its job and nothing more is planned, `paused` if unfinished work was set aside, `dropped` if the project abandoned it.
-- **Say what you could not see.** Where the real state lives in a running system you may not touch, such as a database, a scheduler or deployed workflows, write "as recorded on" with the date and the source, and "nothing was run". Add an open question listing what has to be checked live.
+- **The project page.** Fill the objective, stakeholders, done means and area. Quote frontmatter values as the workbench's `CONTEXT.md` says. A project nobody else has a stake in says so: the stakeholder is the person, and Business context is "none". Set `source:` to the project's main path and list other sources under Sources. Set `status:` from the last commit or dated note: `active` if within 30 days, otherwise `paused`. Status says whether the project is being worked on, not whether it is running. If the person's own notes say otherwise, keep the 30-day value and add an open question. Set `next:` to "Review adopted pages and answer open questions".
+- **Each part page.** Fill `description:` and every section: What it does, Requirements, Where it stands, Inputs and outputs, Open questions. Write a requirement only where the project states one, such as a spec, an acceptance test or a bar fixed before a run, and cite it. Otherwise write "none stated yet" and add an open question. Never invent a requirement from what the code happens to do. If the project has its own spec, don't copy it: take only the bars a try would be judged against (acceptance or exit criteria and hard constraints), about five per part at most, and point to the spec for the rest. If the source states a rule but not how to tell it is met, write "Met when: unknown" and add an open question. Give it the status that fits: `active` if it is being worked on, `done` if it does its job and nothing more is planned, `paused` if unfinished work was set aside, `dropped` if the project abandoned it. If the sources don't show which, pick the closest and add an open question.
+- **Say what you could not see.** Where the real state lives in a running system you may not touch, write "as recorded on" with the date and the source, and "nothing was run". Add an open question listing what has to be checked live.
 - **Ideas.** Seed them from TODOs, notes and "next steps" sections you found.
 - **Domains.** `domains:` may only name domains that exist. If the project bears on one the person keeps, list it. If it bears on one that doesn't exist yet, ask before making it with `new domain <slug>` (empty; filling it is Distill), or leave `domains: []` and add an open question.
 
