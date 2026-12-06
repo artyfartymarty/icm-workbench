@@ -75,26 +75,23 @@ workbench/
 ├─ _tools/workbench.py  index, check, status, new, commit
 ├─ projects/
 │  ├─ _index.md         generated: every project by area, its status and next step, tries waiting
-│  ├─ order-intake/     an automation: one part per job it does
-│  │  ├─ CONTEXT.md     objective, stakeholders, done means, business context, sources
-│  │  ├─ decisions.md   append-only: what was decided, by whom, why, what was rejected
-│  │  ├─ integrations.md   a register: each outside system it calls, the trigger, what happens on failure
-│  │  └─ parts/
-│  │     └─ validate-order/
-│  │        ├─ CONTEXT.md   what this part does and where it stands
-│  │        ├─ ideas.md     things worth trying, ticked off as tries happen
-│  │        └─ tries/2026-03-04-retry-with-backoff.md   question, plan, result, why, next
-│  └─ demand-forecast/  a model: parts for data, features, training and backtesting
-│     ├─ inputs.md      a different register: each data input and when its values become known
-│     └─ ...
+│  └─ <project>/        one folder per project
+│     ├─ CONTEXT.md     objective, stakeholders, done means, business context, sources
+│     ├─ decisions.md   append-only: what was decided, by whom, why, what was rejected
+│     ├─ <register>.md  none, one or a few: a table of something this project has many of
+│     └─ parts/
+│        └─ <part>/     one per job the system does
+│           ├─ CONTEXT.md   what this part does, its requirements, where it stands
+│           ├─ ideas.md     things worth trying, ticked off as tries happen
+│           └─ tries/<date>-<slug>.md   question, plan, result, why, next
 ├─ domains/
-│  └─ forecasting/
+│  └─ <domain>/
 │     ├─ CONTEXT.md     scope, the kinds of topic it holds, start here
-│     └─ evaluation-folds.md   what it is, how I apply it, findings (labelled), open questions
+│     └─ <topic>.md     what it is, how I apply it, findings (labelled), open questions
 └─ exports/             guides for other teams: products, regenerated, never linked into the workbench
 ```
 
-The two projects have different pages because they are different kinds of work. Neither layout was built in.
+The names in angle brackets come from each project. No layout is built in.
 
 ## Install
 

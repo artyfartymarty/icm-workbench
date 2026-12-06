@@ -679,7 +679,7 @@ def _stamp(src: Path, dst: Path, values: dict) -> Path:
 def _check_slug(*names):
     for name in names:
         if not SLUG.match(name):
-            raise WorkbenchError(f"'{name}' should be a kebab-case slug, like demand-forecast")
+            raise WorkbenchError(f"'{name}' should be a kebab-case slug, like order-intake")
 
 
 def new(root: Path, what: str, names: list, area: str = "", kind: str = "", date: str = "") -> list:

@@ -107,10 +107,10 @@ class InitAndIndex(Bench):
         self.assertEqual(wb.check(self.root), [])
 
     def test_project_listed_under_its_area(self):
-        wb.new(self.root, "project", ["demand-forecast"], area="forecasting")
+        wb.new(self.root, "project", ["sales-dashboard"], area="forecasting")
         index = (self.root / "projects" / "_index.md").read_text(encoding="utf-8")
         self.assertIn("## forecasting", index)
-        self.assertIn("[Demand forecast](demand-forecast/CONTEXT.md)", index)
+        self.assertIn("[Sales dashboard](sales-dashboard/CONTEXT.md)", index)
         self.assertEqual(wb.check(self.root), [])
 
     def test_planned_try_shows_as_waiting(self):
@@ -133,7 +133,7 @@ class InitAndIndex(Bench):
 
     def test_bad_slug_rejected(self):
         with self.assertRaises(wb.WorkbenchError):
-            wb.new(self.root, "project", ["Demand Forecast"])
+            wb.new(self.root, "project", ["Sales Dashboard"])
 
     def test_init_twice_keeps_notes(self):
         agents = self.root / "AGENTS.md"
@@ -221,13 +221,13 @@ class Checks(Bench):
 
     def test_new_guide_is_named_for_its_domain_and_reader(self):
         self.topic()
-        path = wb.new(self.root, "guide", ["forecasting", "demand-planning"], date="2026-03-01")[0]
-        self.assertEqual(path, self.root / "exports" / "forecasting-for-demand-planning-2026-03-01.md")
-        self.assertIn("# Forecasting: a guide for demand planning", path.read_text(encoding="utf-8"))
+        path = wb.new(self.root, "guide", ["forecasting", "finance-team"], date="2026-03-01")[0]
+        self.assertEqual(path, self.root / "exports" / "forecasting-for-finance-team-2026-03-01.md")
+        self.assertIn("# Forecasting: a guide for finance team", path.read_text(encoding="utf-8"))
 
     def test_new_guide_needs_a_domain_that_exists(self):
         with self.assertRaisesRegex(wb.WorkbenchError, "no domain"):
-            wb.new(self.root, "guide", ["nowhere", "demand-planning"])
+            wb.new(self.root, "guide", ["nowhere", "finance-team"])
 
     def test_a_problem_is_reported_once(self):
         append(self.root / "AGENTS.md", "\nSee [missing](nowhere.md) and [again](nowhere.md).\n")
