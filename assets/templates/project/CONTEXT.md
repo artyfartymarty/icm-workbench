@@ -3,7 +3,7 @@ type: project
 area: {{area}}
 status: idea
 next: {{next}}
-updated: {{date}}
+updated: {{now}}
 description: {{description}}
 domains: []
 source: unknown

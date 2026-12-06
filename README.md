@@ -7,6 +7,30 @@ A team wiki tells an agent about the business. It doesn't remember what you trie
 - Paper: [Interpretable Context Methodology: Folder Structure as Agent Architecture](https://arxiv.org/abs/2603.16021) (Van Clief & McDermott)
 - Related skill: [icm-architect](https://github.com/RinDig/icm-architect), which designs any process into an ICM workspace
 
+## The problem it solves
+
+It is Thursday afternoon and an approach looks promising. You and your agent spend three hours on it, and it fails. Something about the failure feels familiar. It should: you tried the same thing in the spring, on another project, and it failed for the same reason. The commit said "revert". Nobody wrote down why.
+
+An AI assistant makes this worse, not better. Every session starts from nothing. It doesn't know what was tried last month, which option you ruled out, or which requirement turned out to be wrong. So it proposes the approach that already failed, with full confidence, and either you catch it from memory or you pay for it again.
+
+The same gap shows up in other places:
+
+- You come back to a project after a month and can't tell where it stands or what was next.
+- Someone asks why the system works the way it does, and the reason left with whoever decided.
+- You join another team's project, and what you learned on the last one is in your head, where no agent can read it.
+
+Here is the same week with a workbench:
+
+| The moment | Without it | With it |
+|---|---|---|
+| You are about to try something | You find out it was tried before when it fails again | `find` shows the earlier try, in whichever project it happened, with its verdict and why it failed |
+| A try finishes | The result lives in a chat that is gone tomorrow | The try is a dated page: the question, what counted as success before it ran, the result, the reason |
+| You return after a month | You reread code and old messages to rebuild the picture | The project page says where each part stands and what is next, and `check` tells you if that page fell behind |
+| Someone asks "why is it built this way?" | "I think we had a reason" | The decision is logged with who made it, what was rejected, and the try that is the evidence |
+| You start the next project | You begin from zero, or from what you happen to remember | Lessons from earlier projects are already written down, each marked as proven twice, seen once, or still a guess |
+
+What you learn stops leaving with the session. That is the difference between an agent that makes you faster at the work you already know and one that makes the next project start ahead of the last.
+
 ## What it does
 
 Eight modes:

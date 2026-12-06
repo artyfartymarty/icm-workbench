@@ -2,7 +2,7 @@
 type: register
 project: {{project}}
 description: {{description}}
-updated: {{date}}
+updated: {{now}}
 ---
 
 # {{title}}

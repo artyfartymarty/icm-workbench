@@ -2,7 +2,7 @@
 type: part
 project: {{project}}
 status: active
-updated: {{date}}
+updated: {{now}}
 description: {{description}}
 ---
 

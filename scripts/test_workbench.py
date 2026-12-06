@@ -516,9 +516,30 @@ class Stale(Bench):
         set_field(path, "status", "planned")
         self.assertEqual(wb.stale(self.root, on="2026-01-11"), [])
 
-    def test_new_part_is_stamped_with_a_date(self):
-        _, _, part = self.project_with_try()
-        self.assertRegex(str(wb.read_note(part)[0].get("updated", "")), "^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+    def test_new_pages_are_stamped_with_date_and_time(self):
+        _, project, part = self.project_with_try()
+        for page in (project, part):
+            self.assertRegex(str(wb.read_note(page)[0].get("updated", "")),
+                             "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$")
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_updated_may_carry_a_time_but_nothing_else(self):
+        _, project, _ = self.project_with_try()
+        for good in ("2026-01-12", "2026-01-12 09:30"):
+            set_field(project, "updated", good)
+            self.assertEqual(wb.check(self.root), [], good)
+        set_field(project, "updated", "2026-01-12 9am")
+        self.assertTrue(any("updated" in x for x in wb.check(self.root)))
+
+    def test_a_page_stamped_with_a_time_can_still_be_stale(self):
+        _, project, part = self.project_with_try()
+        set_field(project, "updated", "2026-01-01 08:00")
+        set_field(part, "updated", "2026-01-01 08:00")
+        notes = wb.stale(self.root, on="2026-01-11")
+        self.assertEqual(len(notes), 2, notes)
+        set_field(project, "updated", "2026-01-10 17:45")
+        set_field(part, "updated", "2026-01-10 17:45")
+        self.assertEqual(wb.stale(self.root, on="2026-01-11"), [])
 
     def test_check_command_prints_stale_notes_and_still_passes(self):
         _, project, _ = self.project_with_try()

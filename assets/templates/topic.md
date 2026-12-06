@@ -2,7 +2,7 @@
 type: topic
 kind: {{kind}}
 description: {{description}}
-updated: {{date}}
+updated: {{now}}
 ---
 
 # {{title}}
