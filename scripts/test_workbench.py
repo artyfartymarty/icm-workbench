@@ -597,6 +597,23 @@ class Review(Bench):
         wb.build_indexes(self.root)
         return (self.root / "projects" / "_index.md").read_text(encoding="utf-8")
 
+    def project_index(self):
+        wb.build_indexes(self.root)
+        return (self.root / "projects" / "demo" / "_index.md").read_text(encoding="utf-8")
+
+    def test_project_index_names_the_draft_pages(self):
+        self.drafted()
+        text = self.project_index()
+        self.assertIn("## Drafts waiting for review", text)
+        listed = text.split("## Drafts waiting for review")[1]
+        self.assertIn("(parts/model/CONTEXT.md)", listed)
+        self.assertIn("Q2", listed)
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_project_index_has_no_drafts_section_without_drafts(self):
+        self.try_note()
+        self.assertNotIn("## Drafts waiting for review", self.project_index())
+
     def test_open_questions_are_read_by_id(self):
         project, _ = self.drafted()
         self.assertEqual(wb.open_questions(wb.read_note(project)[1]), [1, 2])

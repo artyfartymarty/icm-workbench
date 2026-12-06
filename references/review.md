@@ -8,7 +8,7 @@ Review needs the person. If they aren't there, report what is waiting and stop.
 
 ## 1. See what is waiting
 
-Run `python _tools/workbench.py status`. For the project in question, read its page, its Open questions and its `_index.md`. Tell the person in a few lines what is waiting: how many questions, which pages are drafts, which tries are planned. Ask where they want to start.
+Run `python _tools/workbench.py status`. For the project in question, read its page, its Open questions and its `_index.md`, which lists the pages still marked as drafts and the planned tries. Tell the person in a few lines what is waiting: how many questions, which pages are drafts, which tries are planned. Ask where they want to start.
 
 A review can stop part-way. What was not reached stays a draft.
 

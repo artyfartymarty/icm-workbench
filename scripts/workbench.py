@@ -520,6 +520,14 @@ def _project_index(project: Path) -> Path:
             lines.append(f"\n{len(rows) - 15} older tries are in each part's `tries/_index.md`.")
     else:
         lines.append("No tries yet.")
+    waiting = drafts(project)
+    if waiting:
+        lines += ["", "## Drafts waiting for review", "",
+                  "Pages that still carry the draft line, each with the open question that asks for its review.", ""]
+        for md, n in waiting:
+            mf, mbody = read_note(md)
+            lines.append(f"- {link(title_of(md, mf, mbody), md.relative_to(project).as_posix())}"
+                         + (f" (Q{n})" if n is not None else ""))
     out = project / "_index.md"
     return _write_index(out, lines)
 

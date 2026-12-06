@@ -54,7 +54,7 @@ Two shelves. **Projects** hold applied work: what was tried and decided. **Domai
 
 ## Generated, never edited by hand
 
-`projects/_index.md` (every project with its next step and open questions, the planned tries waiting for an OK, and the drafts waiting for review), `projects/<p>/_index.md` (its parts, each requirement with the latest try that tested it, its registers and its latest tries), `parts/<part>/tries/_index.md`, `domains/_index.md` and `domains/<d>/_index.md`. Rebuild them with `python _tools/workbench.py index`.
+`projects/_index.md` (every project with its next step and open questions, the planned tries waiting for an OK, and the drafts waiting for review), `projects/<p>/_index.md` (its parts, each requirement with the latest try that tested it, its registers, its latest tries and the pages still marked as drafts), `parts/<part>/tries/_index.md`, `domains/_index.md` and `domains/<d>/_index.md`. Rebuild them with `python _tools/workbench.py index`.
 
 `check` also prints notes that don't fail it: a requirement on an active part that no finished try has tested yet, a project or part page last updated before its newest finished try, and a project marked active with nothing recorded for 30 days. Act on a note or leave it; a note about a stale page usually means the page needs a look.
 
