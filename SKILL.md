@@ -30,11 +30,11 @@ Knowledge moves one way. A try in a project is **distilled** into a domain topic
 └─ exports/             guides for other teams (products, regenerated)
 ```
 
-The file shapes live in one place, [assets/templates/workbench/CONTEXT.md](assets/templates/workbench/CONTEXT.md), which every workbench copies as its own `CONTEXT.md`. Read it before writing any workbench file.
+The file shapes live in one place: the workbench's own `CONTEXT.md`, which Setup copies from [assets/templates/workbench/CONTEXT.md](assets/templates/workbench/CONTEXT.md). Inside a workbench, its copy is the one in force. Read it before writing any workbench file.
 
 ## Find the workbench, then pick the mode
 
-A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.py`. If one was installed into the repo you are in, `CLAUDE.local.md` names its folder. If there is none, run Setup.
+A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.py`. If one was installed into the repo you are in, `CLAUDE.local.md` names its folder. A standalone one is the folder you were started in, or the one the person names. If there is none, run Setup. If its work areas (in `AGENTS.md`) or its wiki page (`_shared/wiki.md`) are still unfilled, finish Setup's last steps before any other mode.
 
 | The person says | Mode | Read |
 |---|---|---|
@@ -49,25 +49,27 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 
 ## Rules in every mode
 
-1. **Write only inside the workbench.** A project you adopt, the team wiki, and every other folder are read-only unless the person says otherwise in this conversation. Never run, move, rename or delete their files.
+1. **Write only inside the workbench.** A project you adopt, the team wiki, and every other folder are read-only unless the person says otherwise in this conversation. Never run, move, rename or delete their files. A scratch file you need while working goes in the system's temp folder, never in a project or a team repo.
 2. **One home per fact.** A business fact goes by wiki id, method knowledge by domain topic, and each try lives in exactly one part. Link instead of copying.
-3. **Pointers, not data.** Name the table, file, query or commit. Never copy rows, customer lists, credentials or personal data into the workbench. If you meet secrets, say where they are, not what they are.
+3. **Pointers, not data.** Name the table, file, query or commit. Never copy rows, customer lists, credentials or personal data into the workbench. Leave closed any file whose name says it holds secrets, such as `.env` or a login, key or token file. If you meet secrets anyway, say where they are, not what they are.
 4. **Plan before running.** A try states what counts as success before it runs, and the person OKs the plan.
-5. **History only grows.** Tries and decisions are added, never rewritten. A failed try stays: it is the most useful record.
+5. **History only grows.** Tries and decisions are added, never rewritten. A failed try stays: it is the most useful record. A page you drafted yourself is yours to correct until the person has reviewed it.
 6. **Don't guess.** Write `unknown` and add an open question. Cite where every recovered fact came from.
 7. **Domains change only with the person's OK.** You draft the edits; they approve.
-8. **Every mode ends at a check.** Run `python _tools/workbench.py index`, then `check`, and fix what it reports. Then the person reviews what the mode lists for them. If the workbench is a git repo, commit with a one-line message: history only grows, so keep it.
-9. **Load only what the step needs.** Keep a step to its pages, its part, and the topics it cites, under about 8,000 tokens. Never read a whole domain or every project. Adopt's inventory of an outside project is the exception: it reads in several passes, headings first.
+8. **Every mode ends at a check.** Run `python _tools/workbench.py index`, then `check`, and fix what it reports. Save with `python _tools/workbench.py commit "<what changed>"`, which commits only when the workbench is its own git repo. Never run `git add` or `git commit` for the workbench yourself: it may sit inside a repo that isn't yours to write to. Then the person reviews what the mode lists for them.
+9. **Load only what the step needs.** Keep a step to its pages, its part, and the topics it cites, under about 8,000 tokens. Never read every project. The modes that survey are the exception: Adopt's inventory, Shape run on its own, Distill gathering tries, and Share reading one domain. They read in several passes, indexes and headings first, then only the sections they need.
 10. **Record who decided.** A decision says who made it. An agent's suggestion, yours included, is never written down as the person's decision.
+11. **If the person isn't there, draft and say so.** Where a mode says to propose and wait, write the draft, say on the page that it is waiting for review, and add an open question asking for it. A draft is never recorded as approved, and a planned try is never run. Domains are the exception: nothing is written there without the person's OK (rule 7), so put the proposed lines in your report.
 
 ## Scripts
 
 `scripts/workbench.py` is standard-library Python 3 (tested on 3.11 and 3.14). Setup copies it into the workbench as `_tools/workbench.py`, and every command runs from the workbench root:
 
 - `index`: rebuild every generated `_index.md`.
-- `check`: frontmatter, status values, finding evidence, try dates, template text left in a page that should be filled, and links that must resolve.
+- `check`: frontmatter, status values, work areas, register columns, finding labels and evidence, try dates, template text left in a page that should be filled, and links that must resolve.
 - `status`: what's on your plate.
-- `new project|part|try|register|domain|topic`: stamps a template and never overwrites.
+- `new project|part|try|register|domain|topic|guide`: stamps a template and never overwrites.
+- `commit "<message>"`: rebuilds the indexes, runs the check and commits, only if the check passes and the workbench is its own git repo.
 
 From the skill folder itself, `init` makes a standalone workbench and `install` injects one into a git repo. An agent without a shell copies templates by hand and checks links by reading them.
 

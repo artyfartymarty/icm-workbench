@@ -37,7 +37,7 @@ Load only what the step needs. Never read a whole domain or every project.
 ## Session routine
 
 1. Name the project and part. Read their pages, the ideas and the tries index.
-2. Before running anything, write the try with `status: planned`: question, plan, what success means. Wait for my OK.
+2. Before running anything, write the try with `status: planned`: question, plan, what success means. Wait for my OK. If I'm not there, it stays planned and nothing runs.
 3. After it runs, fill the result, verdict, why and next. Update the part's "Where it stands", `ideas.md`, and the project's `next:` and `updated:`.
-4. Run `python _tools/workbench.py index`, then `python _tools/workbench.py check`, and fix what check reports. If the workbench is a git repo, commit with a one-line message saying what changed.
+4. Run `python _tools/workbench.py index`, then `python _tools/workbench.py check`, and fix what check reports. Save with `python _tools/workbench.py commit "<what changed>"`. Never use `git add` or `git commit` here directly: `commit` checks that this workbench is its own git repo first.
 5. If a result says something general, propose a domain edit. Domains change only with my OK.

@@ -28,11 +28,21 @@ def fill(path: Path) -> None:
     path.write_text(re.sub(r"(?<!\{)\{[^{}\n]+\}(?!\})", "filled", text), encoding="utf-8")
 
 
+def finish_setup(root: Path) -> None:
+    """What Setup does after init, before the first project: name the work areas and fill the wiki page."""
+    agents = root / "AGENTS.md"
+    text = agents.read_text(encoding="utf-8")
+    placeholder = next(line for line in text.splitlines() if line.startswith("- unknown:"))
+    agents.write_text(text.replace(placeholder, "- forecasting\n- automation\n- reporting\n- x"), encoding="utf-8")
+    fill(root / "_shared" / "wiki.md")
+
+
 class Bench(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / "bench"
         wb.init(self.root, "Test bench")
+        finish_setup(self.root)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -51,7 +61,9 @@ class Bench(unittest.TestCase):
 
     def topic(self, domain="forecasting", slug="backtests"):
         if not (self.root / "domains" / domain).exists():
-            wb.new(self.root, "domain", [domain])
+            page = wb.new(self.root, "domain", [domain])[0]
+            fill(page)
+            set_field(page, "description", "What I learned about this field.")
         path = wb.new(self.root, "topic", [domain, slug], kind="method")[0]
         fill(path)
         set_field(path, "description", "How to cut backtest folds.")
@@ -69,6 +81,29 @@ class Bench(unittest.TestCase):
 
 class InitAndIndex(Bench):
     def test_fresh_workbench_passes_check(self):
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_untouched_workbench_passes_check_until_it_has_a_project(self):
+        fresh = Path(self.tmp.name) / "fresh"
+        wb.init(fresh, "Fresh")
+        self.assertEqual(wb.check(fresh), [])
+        wb.new(fresh, "project", ["demo"], area="forecasting")
+        problems = wb.check(fresh)
+        self.assertTrue(any(p.startswith("AGENTS.md") and "work areas" in p for p in problems), problems)
+        self.assertTrue(any(p.startswith("_shared/wiki.md") and "template text" in p for p in problems), problems)
+
+    def test_project_area_must_be_a_listed_work_area(self):
+        wb.new(self.root, "project", ["demo"], area="forcasting")  # a typo
+        problems = wb.check(self.root)
+        self.assertTrue(any("'area: forcasting'" in p and "work areas" in p for p in problems), problems)
+
+    def test_brackets_in_a_title_survive_the_index(self):
+        path = self.try_note()
+        text = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(r"^# .*$", '# A "[no speech]" option', text, count=1, flags=re.M), encoding="utf-8")
+        wb.build_indexes(self.root)
+        index = (path.parent / "_index.md").read_text(encoding="utf-8")
+        self.assertIn('[A "\\[no speech\\]" option](', index)
         self.assertEqual(wb.check(self.root), [])
 
     def test_project_listed_under_its_area(self):
@@ -149,6 +184,79 @@ class Checks(Bench):
     def test_broken_link_reported(self):
         append(self.root / "AGENTS.md", "\nSee [missing](nowhere.md).\n")
         self.assertTrue(any("broken link: nowhere.md" in p for p in wb.check(self.root)))
+
+    def test_domain_with_a_topic_must_be_filled(self):
+        wb.new(self.root, "domain", ["automation"])
+        self.assertEqual(wb.check(self.root), [])  # an empty domain may wait for Distill
+        path = wb.new(self.root, "topic", ["automation", "retries"], kind="method")[0]
+        fill(path)
+        set_field(path, "description", "How to retry a failed call.")
+        problems = [p for p in wb.check(self.root) if p.startswith("domains/automation/CONTEXT.md")]
+        self.assertTrue(any("'description' is missing" in p for p in problems), problems)
+        self.assertTrue(any("template text" in p for p in problems), problems)
+
+    def test_informs_needs_the_domain_on_the_project(self):
+        self.topic()
+        path = self.try_note()
+        set_field(path, "informs", "[forecasting/backtests]")
+        problems = wb.check(self.root)
+        self.assertTrue(any(p.startswith("projects/demo/CONTEXT.md") and "domains:" in p and "forecasting" in p
+                            for p in problems), problems)
+        set_field(self.root / "projects" / "demo" / "CONTEXT.md", "domains", "[forecasting]")
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_findings_line_needs_a_label(self):
+        topic = self.topic()
+        text = topic.read_text(encoding="utf-8")
+        self.assertIn("## Findings\n\nfilled\n", text)
+        topic.write_text(text.replace("## Findings\n\nfilled\n", "## Findings\n\n- cut folds at availability time\n"),
+                         encoding="utf-8")
+        problems = wb.check(self.root)
+        self.assertTrue(any("backtests.md" in p and "no label" in p for p in problems), problems)
+
+    def test_export_with_template_text_flagged(self):
+        shutil.copy(self.root / "_templates" / "guide.md", self.root / "exports" / "guide.md")
+        problems = wb.check(self.root)
+        self.assertTrue(any(p.startswith("exports/guide.md") and "template text" in p for p in problems), problems)
+
+    def test_new_guide_is_named_for_its_domain_and_reader(self):
+        self.topic()
+        path = wb.new(self.root, "guide", ["forecasting", "demand-planning"], date="2026-03-01")[0]
+        self.assertEqual(path, self.root / "exports" / "forecasting-for-demand-planning-2026-03-01.md")
+        self.assertIn("# Forecasting: a guide for demand planning", path.read_text(encoding="utf-8"))
+
+    def test_new_guide_needs_a_domain_that_exists(self):
+        with self.assertRaisesRegex(wb.WorkbenchError, "no domain"):
+            wb.new(self.root, "guide", ["nowhere", "demand-planning"])
+
+    def test_a_problem_is_reported_once(self):
+        append(self.root / "AGENTS.md", "\nSee [missing](nowhere.md) and [again](nowhere.md).\n")
+        problems = wb.check(self.root)
+        self.assertEqual(sum("broken link: nowhere.md" in p for p in problems), 1, problems)
+
+    def test_frontmatter_value_that_yaml_would_misread_is_flagged(self):
+        path = self.try_note()
+        for value in ("Phase B: does the change beat the baseline?",  # ': ' starts a mapping
+                      "Does fix #12 hold up",                          # ' #' starts a comment
+                      "`fetch.py` reads every input",                  # a backtick cannot start a value
+                      "[draft] does it beat the baseline?"):           # '[' starts a list
+            set_field(path, "description", value)
+            problems = wb.check(self.root)
+            self.assertTrue(any("baseline.md" in p and "'description'" in p and "double quotes" in p for p in problems),
+                            (value, problems))
+
+    def test_quoted_frontmatter_value_passes_and_reads_back_whole(self):
+        path = self.try_note()
+        set_field(path, "description", '"Phase B: does fix #12 beat the baseline?"')
+        self.assertEqual(wb.check(self.root), [])
+        wb.build_indexes(self.root)
+        index = (path.parent / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("| Phase B: does fix #12 beat the baseline? |", index)
+
+    def test_plain_frontmatter_values_are_not_flagged(self):
+        path = self.try_note()
+        set_field(path, "description", "Does 12:30 data from https://example.com/a beat C:/data/base.csv?")
+        self.assertEqual(wb.check(self.root), [])
 
     def test_links_in_code_and_comments_ignored(self):
         append(self.root / "AGENTS.md", "\n`[a](nowhere.md)`\n<!-- [b](gone.md) -->\n```\n[c](void.md)\n```\n")
@@ -257,6 +365,14 @@ class Registers(Bench):
         path.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")
         self.assertTrue(any("has no rows" in p for p in wb.check(self.root)))
 
+    def test_register_must_keep_the_fixed_columns(self):
+        path = self.register()
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("| Status | Tries |", text)
+        path.write_text(text.replace("| Status | Tries |", "| State | Tries |"), encoding="utf-8")
+        problems = wb.check(self.root)
+        self.assertTrue(any("inputs.md" in p and "missing the column Status" in p for p in problems), problems)
+
     def test_project_index_lists_registers_with_row_counts(self):
         path = self.register()
         append(path, "| holidays | public holidays by region | `data/holidays.csv` | known ahead | in use | - |\n")
@@ -304,6 +420,51 @@ class CommandLine(Bench):
 
 
 @unittest.skipUnless(HAS_GIT, "git is not installed")
+class Commit(Bench):
+    """commit saves the workbench's history, and only ever in the workbench's own repo."""
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", "-C", str(cwd or self.root), *args], capture_output=True, text=True)
+
+    def own_repo(self):
+        self.git("init", "-q")
+        self.git("config", "user.name", "t")
+        self.git("config", "user.email", "t@example.com")
+
+    def test_commit_in_its_own_repo(self):
+        self.own_repo()
+        self.assertIn("committed", wb.commit(self.root, "Set up the workbench"))
+        self.assertEqual(self.git("log", "--format=%s").stdout.strip(), "Set up the workbench")
+        self.assertEqual(self.git("status", "--porcelain").stdout.strip(), "")
+
+    def test_commit_never_touches_a_repo_the_workbench_only_sits_inside(self):
+        outer = Path(self.tmp.name)
+        self.git("init", "-q", cwd=outer)  # the workbench folder now sits inside someone else's repo
+        self.assertIn("not committed", wb.commit(self.root, "Adopt demo"))
+        self.assertEqual(self.git("diff", "--cached", "--name-only", cwd=outer).stdout.strip(), "")
+        self.assertNotEqual(self.git("log", "-1", cwd=outer).returncode, 0)  # the outer repo still has no commits
+
+    def test_commit_refuses_while_check_fails(self):
+        self.own_repo()
+        append(self.root / "AGENTS.md", "\nSee [missing](nowhere.md).\n")
+        with self.assertRaisesRegex(wb.WorkbenchError, "check"):
+            wb.commit(self.root, "Broken")
+        self.assertNotEqual(self.git("log", "-1").returncode, 0)
+
+    def test_commit_with_nothing_new_says_so(self):
+        self.own_repo()
+        wb.commit(self.root, "First")
+        self.assertIn("nothing to commit", wb.commit(self.root, "Second"))
+
+    def test_commit_from_the_command_line(self):
+        self.own_repo()
+        r = subprocess.run([sys.executable, str(self.root / "_tools" / "workbench.py"), "commit", "From the tool"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.git("log", "--format=%s").stdout.strip(), "From the tool")
+
+
+@unittest.skipUnless(HAS_GIT, "git is not installed")
 class Install(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -327,6 +488,24 @@ class Install(unittest.TestCase):
         status = self.git("status", "--porcelain").stdout
         self.assertEqual(status.strip(), "?? CLAUDE.md", status)  # only the host's own untracked file
         self.assertEqual(wb.check(self.host / "workbench"), [])
+
+    def test_host_that_relies_on_agents_md_keeps_it_loaded(self):
+        # Claude Code reads a repo's AGENTS.md by itself only while no CLAUDE.md or CLAUDE.local.md exists.
+        (self.host / "CLAUDE.md").unlink()
+        (self.host / "AGENTS.md").write_text("# Team rules\n", encoding="utf-8")
+        report = wb.install(self.host)
+        lines = (self.host / "CLAUDE.local.md").read_text(encoding="utf-8").splitlines()
+        self.assertIn("@AGENTS.md", lines)
+        self.assertIn("@workbench/AGENTS.md", lines)
+        self.assertTrue(any("imports AGENTS.md too" in line for line in report), report)
+        self.assertEqual((self.host / "AGENTS.md").read_text(encoding="utf-8"), "# Team rules\n")
+
+    def test_host_with_a_claude_md_gets_no_agents_import(self):
+        (self.host / "AGENTS.md").write_text("# Team rules\n", encoding="utf-8")
+        wb.install(self.host)
+        lines = (self.host / "CLAUDE.local.md").read_text(encoding="utf-8").splitlines()
+        self.assertNotIn("@AGENTS.md", lines)
+        self.assertIn("@workbench/AGENTS.md", lines)
 
     def test_install_twice_keeps_one_block_and_notes(self):
         wb.install(self.host)

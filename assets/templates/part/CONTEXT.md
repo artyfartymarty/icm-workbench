@@ -9,7 +9,7 @@ description: {{description}}
 
 ## What it does
 
-{Its job in the system, business terms first, then how.}
+{Its job in the system: what it is for first, then how it does it.}
 
 ## Where it stands
 

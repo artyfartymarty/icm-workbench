@@ -13,7 +13,7 @@ updated: {{date}}
 
 ## How I apply it
 
-{The steps or settings used, and when not to use it.}
+{The steps or settings used, how many projects that rests on, and when not to use it.}
 
 ## Findings
 

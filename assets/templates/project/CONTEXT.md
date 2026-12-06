@@ -13,7 +13,7 @@ source: unknown
 
 ## Objective
 
-{What question this answers, or what it changes for the business. One or two sentences.}
+{What question this answers, or what it changes for the people who use it. One or two sentences.}
 
 ## Stakeholders
 
@@ -31,7 +31,7 @@ Each part's status and tries, and this project's registers, are in [_index.md](_
 
 ## Business context
 
-{Wiki ids this project touches, such as a system, a team or a customer segment. Links, not facts.}
+{Wiki ids this project touches, such as a system, a team or a customer segment. Links, not facts. Write none if there is no team wiki or nothing applies.}
 
 ## Sources
 

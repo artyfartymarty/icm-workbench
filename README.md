@@ -37,17 +37,28 @@ That is what makes a guide for a teammate on another scope trustworthy: they can
 
 No project type is built in. When you point the skill at a project, it reads what is there and decides two things from it:
 
-- **The parts.** One per job the system does: a part per sub-workflow for an automation, or data, model and evaluation for a forecast.
+- **The parts.** One per job the system does: intake, routing and notification for an automation, or data, model and evaluation for a forecast.
 - **The registers.** A register is one table page for one kind of thing the project has many of, with one row per thing. The skill looks for what repeats across the parts, proposes a register for each kind that earns one, and picks columns that matter for that project.
 
 | Point it at | It may propose | With a column such as |
 |---|---|---|
-| an automation with sub-workflows | `integrations.md`: the outside systems it calls | what happens when the call fails |
+| an automation with workflows and services | `integrations.md`: the outside systems it calls | what happens when the call fails |
 | a forecast or model | `inputs.md`: every data input | when each value becomes known |
 | a data pipeline | `datasets.md` | who owns it and when it refreshes |
 | an app or service | `environments.md` | who can reach it |
 
 These are examples, not a menu: the project decides. When a second project needs the same register, it reuses the first one's columns, so the workbench fits your kinds of work a little better with every project you add.
+
+It also says no. A list the project already keeps in one place gets a pointer, not a second copy, and many projects end up with one register or none.
+
+Two test projects, each adopted by an agent that had only this skill to go on:
+
+| The project | Parts | Registers it built | Columns it chose for them |
+|---|---|---|---|
+| a forecasting research repo with git history | 7 | data inputs (21 rows) | known from, covers, used as |
+| a self-hosted assistant stack with no git, 19 workflows and 15 services | 7 | workflows, services, integrations | trigger, calls, file matches the running copy; port, starts with, memory; used by, signs in with, fails how |
+
+In the first it turned down ten other candidate lists, mostly because the project or its tries already held them.
 
 ## What it does
 
@@ -55,14 +66,14 @@ These are examples, not a menu: the project decides. When a second project needs
 |---|---|---|
 | "set up my workbench", "install it into this repo" | Setup | makes the workbench, standalone or inside a repo you already work in |
 | "start a project" | Start | asks objective, stakeholders, done-means and parts, then stamps the pages |
-| "workbench this", "adopt this project", "ICM this project" | Adopt | reads an existing repo or folder **read-only**, finds its parts, recovers past tries and decisions from commits, notebooks and notes (each one cited), drafts the project pages, and builds the registers that project needs |
+| "workbench this", "adopt this project", "ICM this project" | Adopt | reads an existing repo or folder **read-only**, finds its parts, recovers past tries and decisions from commits, notes, handoffs and dated files (each one cited; git is not required), drafts the project pages, and builds the registers that project needs |
 | "shape this project", "list its integrations" | Shape | finds what a project has many of and gives each kind that earns it a register. Adopt and Start run it as a step. |
 | "plan a try", "let's test X", "that didn't work" | Iterate | writes what counts as success *before* anything runs, waits for your OK, then records the result, the why and the next step |
 | "distill what we learned" | Distill | proposes general lessons from the tries into domain topics, labelled honestly; you approve each line |
-| "write a guide for another team" | Share | turns a domain into a self-contained guide with an "apply this to your scope" checklist and nothing private in it |
+| "write a guide for another team" | Share | turns a domain into a short, self-contained guide for one reader, with an "apply this to your scope" checklist and nothing private in it |
 | "what's on my plate", "where was I" | Status | active projects by work area, their next step, and tries waiting for an OK |
 
-Every mode ends at a check: the script rebuilds the indexes and validates the files, then you review what the mode lists for you.
+Every mode ends at a check: the script rebuilds the indexes and validates the files, then you review what the mode lists for you. When you aren't there, the agent drafts, marks the pages as waiting for your review, and runs nothing.
 
 ## The workbench it builds
 
@@ -72,10 +83,10 @@ workbench/
 ├─ CONTEXT.md           the schema: file shapes, status values, labels, rules
 ├─ _shared/wiki.md      how to reach the team wiki (or "none")
 ├─ _templates/          blank pages the script stamps
-├─ _tools/workbench.py  index, check, status, new
+├─ _tools/workbench.py  index, check, status, new, commit
 ├─ projects/
 │  ├─ _index.md         generated: every project by area, its status and next step, tries waiting
-│  ├─ order-intake/     an automation: one part per sub-workflow
+│  ├─ order-intake/     an automation: one part per job it does
 │  │  ├─ CONTEXT.md     objective, stakeholders, done means, business context, sources
 │  │  ├─ decisions.md   append-only: what was decided, by whom, why, what was rejected
 │  │  ├─ integrations.md   a register: each outside system it calls, the trigger, what happens on failure
@@ -126,11 +137,13 @@ The dry run lists every change before anything is written. The install:
 |---|---|
 | copies the skill to `.claude/skills/icm-workbench/` | Claude Code finds project skills there |
 | makes `workbench/` as its own git repo | your tries and decisions keep their own history, separate from the team's |
-| writes a marked block into `CLAUDE.local.md` that imports `@workbench/AGENTS.md` | Claude Code loads `CLAUDE.local.md` beside `CLAUDE.md`, so every session there sees your workbench |
+| writes a marked block into `CLAUDE.local.md` that imports `@workbench/AGENTS.md` | Claude Code loads `CLAUDE.local.md` beside `CLAUDE.md`, so every session there sees your workbench. If the repo has an `AGENTS.md` and no `CLAUDE.md`, the block imports that too, because Claude Code stops reading `AGENTS.md` on its own once a `CLAUDE.local.md` exists. |
 | lists those three paths in `.git/info/exclude` | a local ignore list that is never pushed: the team repo's `git status` stays clean |
 | installs a pre-commit guard | refuses any commit that stages your workbench, `CLAUDE.local.md` or the skill. An existing hook is left alone and the guard is written beside it with the one line that chains it in. A shared hooks folder (`core.hooksPath`) is skipped and reported. |
 
 **It never edits the team's tracked `CLAUDE.md`.** A changed tracked file shows up in every `git status`, gets in the way of `git pull --rebase` and the team's own publish scripts, and one careless `git add -A` would push your private notes to everyone. `CLAUDE.local.md` gives the same loading with none of that risk. The tradeoff: other agents (Codex, Cursor) don't read `CLAUDE.local.md`, so outside Claude Code you point them at `workbench/AGENTS.md` yourself.
+
+Start Claude Code in the repo's root. Started in a subfolder, it may ask once to approve the workbench import; approve it, because a declined import stays off.
 
 To update, pull your clone and run `install` again. The skill, `_tools/` and `_templates/` are refreshed, the rules page (`workbench/CONTEXT.md`) is updated unless you edited it, and every note is kept. To remove it, run `uninstall`: it reverses everything except the `workbench/` folder, which is yours.
 
@@ -155,8 +168,10 @@ From a workbench (`python _tools/workbench.py ...`):
 | `new try <project> <part> <slug> [--date YYYY-MM-DD]` | stamps a dated try (use `--date` when recording past work) |
 | `new register <project> <slug>` | stamps a register: a table page for one kind of thing the project has many of |
 | `new domain <slug>` / `new topic <domain> <slug> --kind <kind>` | stamps a domain or a topic |
+| `new guide <domain> <reader>` | stamps a guide for another team in `exports/` |
 | `index` | rebuilds every generated `_index.md` |
-| `check` | frontmatter, status values, verdicts, try dates, finding evidence, template text left in a page that should be filled, broken links, self-contained exports; exits 1 on any problem |
+| `check` | frontmatter, status values, work areas, verdicts, try dates, register columns, finding labels and evidence, template text left in a page that should be filled, broken links, self-contained exports; exits 1 on any problem |
+| `commit "<message>"` | rebuilds the indexes, runs the check, then commits. It refuses while the check fails, and it commits only when the workbench is its own git repo, never into a repo it merely sits inside. |
 | `status` | what's on your plate |
 
 From the skill folder: `init`, `install`, `uninstall` (with `--folder`, `--title`, `--dry-run`, `--no-git`, `--no-hook`).

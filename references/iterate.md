@@ -7,7 +7,7 @@ One try at a time, one part at a time. This is the loop the workbench exists for
 1. **Read.** Read the project page, the part's page, its `ideas.md` and `tries/_index.md`, plus the topics of the domains in `domains:` that bear on the idea, and any register the idea touches (the project's `_index.md` lists them). If the idea repeats a try that already failed, or contradicts a finding, say so before planning it.
 2. **Stamp.** Run `python _tools/workbench.py new try <project> <part> <slug>`. One try tests one change: if the person wants to compare three variants, that is three tries, each with its own verdict. Fill `description:` with the question in one line.
 3. **Fill the Question and the Plan.** "Success means" must be a concrete result decided now: a threshold on a metric, a behaviour, or a comparison against the current version or a simple baseline. If the person can't say what success looks like, the try isn't ready, so help them say it.
-4. **Stop and ask.** Show the plan and wait for the person's OK. This is the check, and it is the cheapest point to stop a wasted run.
+4. **Stop and ask.** Show the plan and wait for the person's OK. This is the check, and it is the cheapest point to stop a wasted run. If the person isn't there, the try stays `planned`: the project list shows it as waiting, and nothing runs.
 
 ## Run
 
@@ -23,6 +23,6 @@ Run it the way the project already runs things: its code, its tools, its environ
    - a register row, if the try added, changed or dropped something a register lists: update the row and link the try in it
    - the project's `next:` and `updated:`
 3. **Flag what it informs.** If the try bears on a domain topic, add `domain/topic` to `informs:` and offer Distill.
-4. **Check.** Run `index`, then `check`. Check fails a done try that still has template text such as `{What this try should tell us.}`. Then commit the workbench if it is a git repo.
+4. **Check.** Run `index`, then `check`. Check fails a done try that still has template text such as `{What this try should tell us.}`. Then save with `python _tools/workbench.py commit "<what the try found>"`.
 
 If a try is abandoned before it runs, set `status: dropped` and add one line saying why.

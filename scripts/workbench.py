@@ -11,12 +11,14 @@ Inside a workbench (the copy in _tools/):
     python _tools/workbench.py index              rebuild every _index.md
     python _tools/workbench.py check              list problems; exit 1 if any
     python _tools/workbench.py status             rebuild indexes, print what's on your plate
+    python _tools/workbench.py commit "MESSAGE"   index, check, then commit; only if the workbench is its own git repo
     python _tools/workbench.py new project SLUG [--area AREA]
     python _tools/workbench.py new part PROJECT PART
     python _tools/workbench.py new try PROJECT PART SLUG [--date YYYY-MM-DD]
     python _tools/workbench.py new register PROJECT SLUG   a table page for one kind of thing the project has many of
     python _tools/workbench.py new domain SLUG
     python _tools/workbench.py new topic DOMAIN SLUG [--kind KIND]
+    python _tools/workbench.py new guide DOMAIN READER     a guide for another team, in exports/
 
 The workbench root is the folder that holds _tools/ (or --root PATH). `new` copies from
 _templates/ and never overwrites. Standard library only (Python 3). install and uninstall need git.
@@ -54,6 +56,8 @@ BULLET = re.compile(r"^(\s*)[-*]\s")
 SKIP_DIRS = {"_templates", "_tools", "node_modules", "__pycache__"}
 PROJECT_PAGES = ("CONTEXT.md", "decisions.md", "_index.md")  # every other page in a project folder is a register
 RESERVED = ("context", "decisions", "index")
+REGISTER_COLUMNS = ("Name", "What it is", "Where it lives", "Status", "Tries")  # the other columns vary by project
+FRONT_LINE = re.compile(r"^([A-Za-z_][\w-]*):(.*)$")
 BEGIN, END = "icm-workbench:begin", "icm-workbench:end"
 
 
@@ -84,21 +88,37 @@ def parse_value(raw: str):
     return _unquote(v)
 
 
+def _split_note(path: Path):
+    """(raw frontmatter lines as (key, text after the colon), body text) of a markdown file."""
+    text = path.read_text(encoding="utf-8-sig", errors="replace").replace("\r\n", "\n")
+    end = text.find("\n---", 3) if text.startswith("---\n") else -1
+    if end == -1:
+        return [], text
+    pairs = [m.groups() for m in map(FRONT_LINE.match, text[4:end].splitlines()) if m]
+    nl = text.find("\n", end + 4)
+    return pairs, text[nl + 1:] if nl != -1 else ""
+
+
 def read_note(path: Path):
     """(frontmatter dict, body text) of a markdown file. Frontmatter is a flat YAML subset."""
-    text = path.read_text(encoding="utf-8-sig", errors="replace").replace("\r\n", "\n")
-    front: dict = {}
-    body = text
-    if text.startswith("---\n"):
-        end = text.find("\n---", 3)
-        if end != -1:
-            for line in text[4:end].splitlines():
-                m = re.match(r"^([A-Za-z_][\w-]*):(.*)$", line)
-                if m:
-                    front[m.group(1)] = parse_value(m.group(2))
-            nl = text.find("\n", end + 4)
-            body = text[nl + 1:] if nl != -1 else ""
-    return front, body
+    pairs, body = _split_note(path)
+    return {key: parse_value(raw) for key, raw in pairs}, body
+
+
+def _misread_front(path: Path) -> list:
+    """Frontmatter keys whose unquoted value a strict YAML reader would misread or reject."""
+    keys = []
+    for key, raw in _split_note(path)[0]:
+        v = raw.strip()
+        if not v or v[0] in "'\"":
+            continue
+        if v[0] == "[":
+            trouble = not v.endswith("]")
+        else:
+            trouble = v[0] in "`@*&!%>|{" or re.search(r":(\s|$)| #", v) is not None
+        if trouble:
+            keys.append(key)
+    return keys
 
 
 def title_of(path: Path, front: dict, body: str) -> str:
@@ -130,7 +150,8 @@ def cell(value) -> str:
 
 
 def link(text: str, target: str) -> str:
-    return f"[{cell(text).replace(']', ')')}]({urllib.parse.quote(target)})"
+    label = cell(text).replace("[", "\\[").replace("]", "\\]")  # brackets in a title stay brackets
+    return f"[{label}]({urllib.parse.quote(target)})"
 
 
 def title_from_slug(slug: str) -> str:
@@ -143,6 +164,14 @@ def write(path: Path, text: str) -> None:
 
 
 # ----------------------------------------------------------------------------- finding things
+
+
+def work_areas(root: Path):
+    """The areas listed under "My work areas" in AGENTS.md, lower case. None if the page has no such list."""
+    agents = root / "AGENTS.md"
+    listed = section(agents.read_text(encoding="utf-8-sig", errors="replace"), "My work areas") if agents.is_file() else ""
+    bullets = re.findall(r"^\s*[-*]\s+(.+)$", listed, re.M)
+    return [re.split(r"[:(]", b)[0].strip().lower() for b in bullets] if bullets else None
 
 
 def projects(root: Path) -> list:
@@ -160,16 +189,27 @@ def pages(project: Path) -> list:
     return sorted(f for f in project.glob("*.md") if f.name not in PROJECT_PAGES)
 
 
-def table_rows(body: str) -> int:
-    """Data rows in the last table of a page. Its header and separator lines are not counted."""
-    runs, run = [], 0
+def _last_table(body: str) -> list:
+    """The lines of the last table in a page."""
+    tables, run = [], []
     for line in re.sub(r"<!--.*?-->", "", body, flags=re.S).splitlines() + [""]:
         if line.lstrip().startswith("|"):
-            run += 1
+            run.append(line)
         elif run:
-            runs.append(run)
-            run = 0
-    return max(0, runs[-1] - 2) if runs else 0
+            tables.append(run)
+            run = []
+    return tables[-1] if tables else []
+
+
+def table_rows(body: str) -> int:
+    """Data rows in the last table of a page. Its header and separator lines are not counted."""
+    return max(0, len(_last_table(body)) - 2)
+
+
+def table_columns(body: str) -> list:
+    """The column names of the last table in a page."""
+    table = _last_table(body)
+    return [c.strip() for c in table[0].strip().strip("|").split("|")] if table else []
 
 
 def tries(part: Path) -> list:
@@ -456,6 +496,17 @@ def check(root: Path) -> list:
             bad(path, f"{lead} template text {left}: {fix}. Literal braces go in backticks.")
         return bool(left)
 
+    # Setup's last two steps are owed once the first project exists: the work areas and the wiki page.
+    areas = work_areas(root) if projects(root) else None
+    if areas is not None and "unknown" in areas:
+        bad(root / "AGENTS.md", "work areas are not filled in: ask the person which functions they juggle and list "
+                                "one per line under 'My work areas'")
+        areas = None
+    wiki = root / "_shared" / "wiki.md"
+    if projects(root) and wiki.is_file():
+        unfilled(wiki, wiki.read_text(encoding="utf-8-sig", errors="replace"),
+                 fix="ask the person how they reach the team wiki, or write none")
+
     for p in projects(root):
         ctx = p / "CONTEXT.md"
         if not SLUG.match(p.name):
@@ -463,6 +514,9 @@ def check(root: Path) -> list:
         f, body = read_note(ctx)
         need(ctx, f, "type", ["project"])
         need(ctx, f, "area")
+        if areas and f.get("area") and str(f.get("area")).lower() not in areas:
+            bad(ctx, f"'area: {f.get('area')}' is not one of the work areas in AGENTS.md ({', '.join(areas)}): "
+                     f"use one of them, or add it there")
         need(ctx, f, "status", PROJECT_STATUS)
         need(ctx, f, "updated")
         if f.get("updated") and not DATE.match(str(f.get("updated"))):
@@ -488,8 +542,15 @@ def check(root: Path) -> list:
             if rf.get("project") and rf.get("project") != p.name:
                 bad(page, f"'project: {rf.get('project')}' but the file is in projects/{p.name}/")
             need(page, rf, "description")
-            if not unfilled(page, rbody) and table_rows(rbody) == 0:
+            if unfilled(page, rbody):
+                continue
+            if table_rows(rbody) == 0:
                 bad(page, "register has no rows: fill it or delete the file")
+            columns = [c.lower() for c in table_columns(rbody)]
+            missing = [c for c in REGISTER_COLUMNS if columns and c.lower() not in columns]
+            if missing:
+                bad(page, f"register table is missing the column{'s' if len(missing) > 1 else ''} {', '.join(missing)}: "
+                          f"every register keeps {', '.join(REGISTER_COLUMNS)}")
         for part in parts(p):
             pctx = part / "CONTEXT.md"
             pf, pbody = read_note(pctx)
@@ -518,18 +579,27 @@ def check(root: Path) -> list:
                     bits = str(ident).split("/")
                     if len(bits) != 2 or not (root / "domains" / bits[0] / f"{bits[1]}.md").is_file():
                         bad(t, f"informs: '{ident}' is not a domain/topic id with a file in domains/")
+                    elif bits[0] not in as_list(f.get("domains")):
+                        bad(ctx, f"domains: does not list '{bits[0]}', which tries here inform: add it, so sessions "
+                                 f"on this project read that domain")
 
     for d in domains(root):
         dctx = d / "CONTEXT.md"
-        df, _ = read_note(dctx)
+        df, dbody = read_note(dctx)
         need(dctx, df, "type", ["domain"])
         kinds = as_list(df.get("kinds"))
+        if topics(d):  # an empty domain may wait for Distill
+            need(dctx, df, "description")
+            unfilled(dctx, dbody)
         for t in topics(d):
             tf, body = read_note(t)
             need(t, tf, "type", ["topic"])
             need(t, tf, "kind", kinds or None)
             need(t, tf, "description")
             unfilled(t, body, fix="fill it, or delete the topic if it holds nothing yet")
+            for line in _prose(section(body, "Findings")).splitlines():
+                if BULLET.match(line) and not line[0].isspace() and not LABEL_LINE.match(line):
+                    bad(t, f"Findings line has no label (best practice, finding or speculation): {line.strip()[:70]}")
             for label, block in _label_blocks(body):
                 projs = set()
                 for target in _links_in_text(block):
@@ -544,13 +614,18 @@ def check(root: Path) -> list:
 
     exports = (root / "exports").resolve()
     for md in markdown_files(root):
+        for key in _misread_front(md):
+            bad(md, f"frontmatter '{key}' needs double quotes around its value: other tools read an unquoted "
+                    f"': ', ' #' or a leading symbol as YAML structure")
         in_exports = exports in md.resolve().parents
+        if in_exports:
+            unfilled(md, md.read_text(encoding="utf-8-sig", errors="replace"), fix="fill it or delete the line")
         for target in _links(md):
             if in_exports:
                 bad(md, f"exports must stand alone, no links into the workbench: {target}")
             elif not _resolve(md, target).exists():
                 bad(md, f"broken link: {target}")
-    return problems
+    return list(dict.fromkeys(problems))  # the same problem twice on a page is reported once
 
 
 def _links_in_text(text: str):
@@ -636,9 +711,18 @@ def new(root: Path, what: str, names: list, area: str = "", kind: str = "", date
             raise WorkbenchError(f"no domain '{domain}'; make it with: new domain {domain}")
         values = {"title": title_from_slug(slug), "kind": kind or "concept", "description": "", "date": date}
         made.append(_stamp(tpl / "topic.md", root / "domains" / domain / f"{slug}.md", values))
+    elif what == "guide" and len(names) == 2:
+        domain, reader = names
+        _check_slug(domain, reader)
+        dctx = root / "domains" / domain / "CONTEXT.md"
+        if not dctx.is_file():
+            raise WorkbenchError(f"no domain '{domain}' to write a guide from")
+        values = {"title": title_of(dctx, *read_note(dctx)), "reader": reader.replace("-", " "), "date": date}
+        made.append(_stamp(tpl / "guide.md", root / "exports" / f"{domain}-for-{reader}-{date}.md", values))
     else:
         raise WorkbenchError("usage: new project SLUG | new part PROJECT PART | new try PROJECT PART SLUG | "
-                             "new register PROJECT SLUG | new domain SLUG | new topic DOMAIN SLUG")
+                             "new register PROJECT SLUG | new domain SLUG | new topic DOMAIN SLUG | "
+                             "new guide DOMAIN READER")
     build_indexes(root)
     return made
 
@@ -719,6 +803,26 @@ def _git(repo: Path, *args) -> str:
     return r.stdout.strip()
 
 
+def commit(root: Path, message: str) -> str:
+    """Save the workbench's history: rebuild the indexes, check, and commit, only in the workbench's own repo."""
+    root = root.resolve()
+    if not message.strip():
+        raise WorkbenchError('usage: commit "one line saying what changed"')
+    build_indexes(root)
+    problems = check(root)
+    if problems:
+        raise WorkbenchError(f"not committed: check reports {len(problems)} problem(s). Run check, fix them, then commit")
+    if not (root / ".git").exists():
+        # Inside some other repo, git would happily commit there. That repo is not the workbench's to write to.
+        return (f"not committed: {root} is not its own git repo, so there is nowhere safe to commit. "
+                f"To keep its history, run git init in that folder (with the person's OK)")
+    _git(root, "add", "-A")
+    if not _git(root, "status", "--porcelain"):
+        return "nothing to commit"
+    _git(root, "commit", "-q", "-m", message.strip())
+    return f"committed {_git(root, 'rev-parse', '--short', 'HEAD')}: {message.strip()}"
+
+
 def _replace_block(text: str, block: str, comment: str) -> str:
     """Put block between begin/end markers, replacing an earlier copy. comment is '#' or 'html'."""
     if comment == "html":
@@ -753,8 +857,11 @@ def _guard_hook(folder: str) -> str:
     )
 
 
-def _claude_local_block(folder: str) -> str:
+def _claude_local_block(folder: str, host_agents: bool = False) -> str:
+    """host_agents: the host relies on AGENTS.md alone, which Claude Code stops reading once CLAUDE.local.md exists."""
+    repo_rules = "This repo's own instructions, imported so they keep loading:\n\n@AGENTS.md\n\n" if host_agents else ""
     return (
+        f"{repo_rules}"
         f"# My workbench (personal, not part of this repo)\n"
         f"`{folder}/` holds my workbench: projects, their parts, what I tried and why it worked or failed, decisions, "
         f"and domain knowledge distilled across projects. It is its own git repo and is ignored by this one.\n\n"
@@ -824,9 +931,15 @@ def install(host: Path, folder: str = "workbench", title: str = "My workbench", 
         else:
             step(f"run git init in {folder}/ so tries and decisions keep their history", lambda: _git(bench, "init", "-q"))
     claude_local = host / "CLAUDE.local.md"
-    step("write the workbench block into CLAUDE.local.md (Claude Code loads it beside CLAUDE.md; CLAUDE.md is untouched)",
+    # Claude Code reads AGENTS.md by itself only while the repo has no CLAUDE.md and no CLAUDE.local.md.
+    host_agents = (host / "AGENTS.md").is_file() and not any(
+        (host / name).is_file() for name in ("CLAUDE.md", ".claude/CLAUDE.md"))
+    why = ("this repo has AGENTS.md and no CLAUDE.md, and Claude Code stops reading AGENTS.md by itself once "
+           "CLAUDE.local.md exists, so the block imports AGENTS.md too") if host_agents else (
+           "Claude Code loads it beside CLAUDE.md; CLAUDE.md is untouched")
+    step(f"write the workbench block into CLAUDE.local.md ({why})",
          lambda: write(claude_local, _replace_block(claude_local.read_text(encoding="utf-8") if claude_local.exists() else "",
-                                                    _claude_local_block(folder), "html")))
+                                                    _claude_local_block(folder, host_agents), "html")))
     lines = f"/{folder}/\n/CLAUDE.local.md\n/.claude/skills/{SKILL_NAME}/\n"
     step(f"add {folder}/, CLAUDE.local.md and the skill to .git/info/exclude (a local ignore list, never pushed)",
          lambda: write(exclude, _replace_block(exclude.read_text(encoding="utf-8") if exclude.exists() else "", lines, "#")))
@@ -896,7 +1009,7 @@ def find_root(given: str | None) -> Path:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["init", "install", "uninstall", "index", "check", "status", "new"])
+    ap.add_argument("command", choices=["init", "install", "uninstall", "index", "check", "status", "new", "commit"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--root")
     ap.add_argument("--area", default="")
@@ -949,9 +1062,12 @@ def main(argv=None) -> int:
             text = index.read_text(encoding="utf-8") if index.exists() else "no projects/ folder here\n"
             print("\n".join(line for line in text.splitlines() if not line.startswith("<!--")).strip())
             return 0
+        if a.command == "commit":
+            print(commit(root, " ".join(a.names)))
+            return 0
         if a.command == "new":
             if not a.names:
-                raise WorkbenchError("usage: new project|part|try|domain|topic ...")
+                raise WorkbenchError("usage: new project|part|try|register|domain|topic|guide ...")
             for path in new(root, a.names[0], a.names[1:], a.area, a.kind, a.date):
                 print(f"made {path.relative_to(root).as_posix()}")
             return 0
