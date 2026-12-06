@@ -51,7 +51,7 @@ For each register, run `python _tools/workbench.py new register <project> <slug>
 - Keep a cell to a few words or one short sentence. A register is a table to scan. What needs a paragraph goes on the part page or in a try, and the cell links it.
 - Use pointers, not data: the file, table, document or wiki id. Never rows, keys or tokens.
 - Cite where a row came from when it isn't obvious, the way Adopt cites tries. When a whole column comes from one source, cite it once in the Columns section.
-- Write `unknown` in a cell you could not establish, and add a numbered open question to the project page. Cells waiting on the same answer share one question.
+- Write `unknown` in a cell you could not establish, and add an open question to the project page. Cells waiting on the same answer share one question.
 - In Tries, link a try when its question was about this row or the row first appeared in it, and a decision as `decisions.md` with its date and title. Write `-` if there is none.
 - Put code, paths and expressions in backticks, so braces in them aren't taken for template text.
 

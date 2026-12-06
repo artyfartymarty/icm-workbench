@@ -39,4 +39,6 @@ Each part's status and tries, and this project's registers, are in [_index.md](_
 
 ## Open questions
 
-- {anything unknown; answer it here and move the answer into the page}
+Each has an id that is never reused, written as a bullet that starts `Q1:`. An answered one moves, with its id, to an "Answered questions" section at the end of this page.
+
+- {anything unknown}

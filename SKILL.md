@@ -1,6 +1,6 @@
 ---
 name: project-logbook
-description: Keep a project logbook: a workbench that is your own local project wiki (beside or inside your team's wiki repo) where every project keeps its parts, what you tried and why it worked or failed, and its decisions, and where lessons distill into domain knowledge you can hand to other teams. It fits itself to each project, so the parts and pages it builds come from what that project is. Use for "workbench this", "adopt this project", "bring this project into my workbench", "ICM this project", "start a project", "shape this project", "plan a try", "log what I tried", "that didn't work", "what's on my plate", "distill what we learned", "write a guide for another team". Works for any project that has parts.
+description: Keep a project logbook: a workbench that is your own local project wiki (beside or inside your team's wiki repo) where every project keeps its parts, what you tried and why it worked or failed, and its decisions, and where lessons distill into domain knowledge you can hand to other teams. It fits itself to each project, so the parts and pages it builds come from what that project is. Use for "workbench this", "adopt this project", "bring this project into my workbench", "ICM this project", "start a project", "shape this project", "plan a try", "log what I tried", "that didn't work", "review the drafts", "what's on my plate", "distill what we learned", "write a guide for another team". Works for any project that has parts.
 license: MIT
 ---
 
@@ -24,7 +24,7 @@ Knowledge moves one way. A project's tries, decisions and registers are **distil
 ├─ CONTEXT.md           the file shapes, status values and rules: the schema
 ├─ _shared/wiki.md      how to reach the team wiki
 ├─ _templates/  _tools/workbench.py
-├─ projects/_index.md   generated: every project by work area, status, next step, tries waiting
+├─ projects/_index.md   generated: every project by work area, status, next step, what is waiting
 ├─ projects/<project>/  CONTEXT.md, decisions.md, _index.md, <register>.md, parts/<part>/{CONTEXT.md, ideas.md, tries/}
 ├─ domains/<domain>/    CONTEXT.md, _index.md, <topic>.md
 └─ exports/             guides for other teams (products, regenerated)
@@ -41,11 +41,12 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 | "set up my workbench", "install it into this repo", no workbench yet | Setup | [references/setup.md](references/setup.md) |
 | "start a project", "new project X" | Start | [references/setup.md](references/setup.md), section Start a project |
 | "workbench this", "adopt this project", "ICM this project", pointing at an existing repo or folder | Adopt | [references/adopt.md](references/adopt.md) |
+| "review the drafts", "go through the open questions", "I'm back", a project listed under drafts waiting for review | Review | [references/review.md](references/review.md) |
 | "shape this project", "list what this project has many of", "what does this project need", a project that has outgrown its pages | Shape | [references/shape.md](references/shape.md). Adopt and Start also run it as a step. |
 | "plan a try", "let's test X", "log what I tried", "that didn't work" | Iterate | [references/iterate.md](references/iterate.md) |
 | "distill", "what did we learn", a project milestone or ending | Distill | [references/distill.md](references/distill.md) |
 | "write this up for another team", "guide for X" | Share | [references/share.md](references/share.md) |
-| "what's on my plate", "where was I" | Status | run `python _tools/workbench.py status`, then summarize by area: active projects with their next step, and tries waiting for an OK |
+| "what's on my plate", "where was I" | Status | run `python _tools/workbench.py status`, then summarize by area: active projects with their next step, tries waiting for an OK, and drafts and open questions waiting for review |
 
 ## Rules in every mode
 
@@ -59,15 +60,22 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 8. **Every mode ends at a check.** Run `python _tools/workbench.py index`, then `check`, and fix what it reports. Save with `python _tools/workbench.py commit "<what changed>"`, which commits only when the workbench is its own git repo. Never run `git add` or `git commit` for the workbench yourself: it may sit inside a repo that isn't yours to write to. Then the person reviews what the mode lists for them. If `commit` prints "not committed", the mode is still finished: tell the person nothing was saved and why.
 9. **Load only what the step needs.** Keep a step to its pages, its part, and the topics it cites, under about 8,000 tokens. Never read every project. The modes that survey are the exception: Adopt's inventory, Shape run on its own, Distill gathering tries, and Share reading one domain. They read in several passes, indexes and headings first, then only the sections they need.
 10. **Record who decided.** A decision says who made it. An agent's suggestion, yours included, is never written down as the person's decision.
-11. **If the person isn't there, draft and say so.** Where a mode says to propose and wait, write the draft, say on the page that it is waiting for review, and add an open question asking for it. The mark is one line under the heading of each page you drafted, `decisions.md` included: "Draft, waiting for review (open question N)." Tries and `ideas.md` don't take the line: a recovered try is covered by its project's question, and a planned try is marked by its status alone. Where a step says to ask the person something only they know, such as their work areas, and there is no answer on file, stop that step and report it. A draft is never recorded as approved, and a planned try is never run. Domains are the exception: nothing is written there without the person's OK (rule 7), so put the proposed lines in your report.
+11. **If the person isn't there, draft and say so.** Where a mode says to propose and wait:
+    - Write the draft, and add one open question to the project page asking for the review.
+    - Mark each page you drafted, `decisions.md` included, with one line under its heading: "Draft, waiting for review (open question Q<n>)." Tries and `ideas.md` don't take the line: a recovered try is covered by its project's question, and a planned try is marked by its status alone.
+    - Where a step needs something only the person knows, such as their work areas, and no answer is on file, stop that step and report it.
+    - A draft is never recorded as approved, and a planned try is never run.
+    - Domains are the exception: nothing is written there without the person's OK (rule 7), so put the proposed lines in your report.
+
+    Drafts are cleared in Review, with the person.
 
 ## Scripts
 
 `scripts/workbench.py` is standard-library Python 3 (tested on 3.11 and 3.14). Setup copies it into the workbench as `_tools/workbench.py`, and every command runs from the workbench root:
 
-- `index`: rebuild every generated `_index.md`.
-- `check`: frontmatter, status values, work areas, register columns, finding labels and evidence, requirement ids, try dates, template text left in a page that should be filled, and links that must resolve. It also prints notes that don't fail it: requirements nothing has tested, pages older than their newest finished try, and active projects with nothing recorded for 30 days.
-- `status`: what's on your plate.
+- `index`: rebuild every generated `_index.md`. A project's index lists its parts, each requirement with the latest try that tested it, its registers and its latest tries.
+- `check`: frontmatter, status values, work areas, register columns, finding labels and evidence, requirement and question ids, try dates, draft lines left on a reviewed page, template text left in a page that should be filled, and links that must resolve. It also prints notes that don't fail it: requirements nothing has tested, pages older than their newest finished try, and active projects with nothing recorded for 30 days.
+- `status`: what's on your plate: each project's next step and open questions, tries waiting for an OK, and drafts waiting for review.
 - `find <words>`: every try and decision, in any project, that mentions all the words, with its verdict. Run it before planning a try.
 - `new project|part|try|register|domain|topic|guide`: stamps a template and never overwrites.
 - `commit "<message>"`: rebuilds the indexes, runs the check and commits, only if the check passes and the workbench is its own git repo.

@@ -59,6 +59,9 @@ SKIP_DIRS = {"_templates", "_tools", "node_modules", "__pycache__"}
 PROJECT_PAGES = ("CONTEXT.md", "decisions.md", "_index.md")  # every other page in a project folder is a register
 RESERVED = ("context", "decisions", "index")
 REGISTER_COLUMNS = ("Name", "What it is", "Where it lives", "Status", "Tries")  # the other columns vary by project
+# a question on a project page: "- Q3: ..." (or, on older pages, "3. ...")
+QUESTION = re.compile(r"^[ \t]*(?:[-*][ \t]+Q(\d+)\b|(\d+)[.)][ \t])", re.M)
+DRAFT_LINE = re.compile(r"^[>*_ \t]*Draft, waiting for review\b[^\n]*", re.M)
 FRONT_LINE = re.compile(r"^([A-Za-z_][\w-]*):(.*)$")
 BEGIN, END = "project-logbook:begin", "project-logbook:end"
 
@@ -223,6 +226,47 @@ def requirement_ids(body: str) -> list:
     return re.findall(r"^[-*]\s+(R\d+)\b", _prose(section(body, "Requirements")), re.M)
 
 
+def _question_ids(text: str) -> list:
+    return [int(a or b) for a, b in QUESTION.findall(text)]
+
+
+def open_questions(body: str) -> list:
+    """The numbers of the questions still under a project page's Open questions section."""
+    return _question_ids(section(body, "Open questions"))
+
+
+def answered_questions(body: str) -> list:
+    return _question_ids(section(body, "Answered questions"))
+
+
+def drafts(project: Path) -> list:
+    """(page, question number or None) for each page of a project that still carries the draft line."""
+    out = []
+    for md in markdown_files(project):
+        if md.name == "_index.md":
+            continue
+        line = DRAFT_LINE.search(md.read_text(encoding="utf-8-sig", errors="replace"))
+        if line:
+            number = re.search(r"open question Q?(\d+)", line.group(0))
+            out.append((md, int(number.group(1)) if number else None))
+    return out
+
+
+def requirements(body: str) -> list:
+    """(id, text) for each requirement bullet on a part page. The text stops before 'Met when'."""
+    text = re.sub(r"<!--.*?-->", "", section(body, "Requirements"), flags=re.S)
+    out = []
+    for rid, rest in re.findall(r"^[-*][ \t]+(R\d+)\b[:.]?[ \t]*(.*)$", text, re.M):
+        if PROMPT.search(_prose(rest)):
+            continue  # the template's own line, not filled in yet
+        out.append((rid, re.split(r"\bMet when\b", rest, maxsplit=1)[0].strip().rstrip(".:;").strip()))
+    return out
+
+
+def _count(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
 def untested(root: Path) -> list:
     """Notes, not problems: requirements of active parts that no finished try names in its tests: field."""
     root = root.resolve()
@@ -372,6 +416,7 @@ def _try_rows(project: Path):
 def _projects_index(root: Path) -> Path:
     by_area: dict = {}
     planned_list = []
+    waiting = []
     for p in projects(root):
         f, body = read_note(p / "CONTEXT.md")
         rows = _try_rows(p)
@@ -380,15 +425,18 @@ def _projects_index(root: Path) -> Path:
         planned_list += [(p, r) for r in planned]
         status = str(f.get("status") or "")
         order = PROJECT_STATUS.index(status) if status in PROJECT_STATUS else len(PROJECT_STATUS)
+        questions, drafted = len(open_questions(body)), len(drafts(p))
+        if drafted:
+            waiting.append((p, title_of(p, f, body), drafted, questions))
         line = (f"| {link(title_of(p, f, body), p.name + '/CONTEXT.md')} | {cell(status)} | {cell(f.get('next'))} "
-                f"| {len(planned)} | {done} | {cell(f.get('updated'))} |")
+                f"| {questions} | {len(planned)} | {done} | {cell(f.get('updated'))} |")
         by_area.setdefault(str(f.get("area") or "(no area)"), []).append((order, str(f.get("updated") or ""), line))
     lines = [GENERATED, "# Projects", ""]
     if not by_area:
         lines.append("No projects yet. Start one: `python _tools/workbench.py new project <slug> --area <area>`.")
     for area in sorted(by_area):
-        lines += [f"## {area}", "", "| Project | Status | Next | Planned tries | Tries done | Updated |",
-                  "|---|---|---|---|---|---|"]
+        lines += [f"## {area}", "", "| Project | Status | Next | Open questions | Planned tries | Tries done | Updated |",
+                  "|---|---|---|---|---|---|---|"]
         for _, _, line in sorted(by_area[area], key=lambda r: (r[0], [-ord(c) for c in r[1]])):
             lines.append(line)
         lines.append("")
@@ -397,6 +445,12 @@ def _projects_index(root: Path) -> Path:
         for p, (date, part, t, f, title) in planned_list:
             rel = t.relative_to(root / "projects").as_posix()
             lines.append(f"- {link(title, rel)} ({p.name} / {part.name})")
+        lines.append("")
+    if waiting:
+        lines += ["## Drafts waiting for review", ""]
+        for p, title, drafted, questions in waiting:
+            lines.append(f"- {link(title, p.name + '/CONTEXT.md')}: {_count(drafted, 'draft page')}, "
+                         f"{_count(questions, 'open question')}")
         lines.append("")
     out = root / "projects" / "_index.md"
     return _write_index(out, lines)
@@ -415,6 +469,32 @@ def _project_index(project: Path) -> Path:
                      f"| {cell(pf.get('description'))} | {n['worked']} | {n['failed']} | {n['unclear']} | {planned} |")
     if not parts(project):
         lines.append("| (no parts yet: `python _tools/workbench.py new part " + project.name + " <part>`) | | | | | | |")
+    req_rows = []
+    for part in parts(project):
+        pf, pbody = read_note(part / "CONTEXT.md")
+        if pf.get("status") == "dropped":
+            continue
+        notes = [(t, *read_note(t)) for t in tries(part)]
+        for rid, text in requirements(pbody):
+            naming = [(str(tf.get("date") or ""), t, tf, tb) for t, tf, tb in notes if rid in as_list(tf.get("tests"))]
+            done = sorted((n for n in naming if n[2].get("status") == "done"), key=lambda n: (n[0], n[1].name))
+            planned = sorted((n for n in naming if n[2].get("status") == "planned"), key=lambda n: (n[0], n[1].name))
+            if done:
+                date, t, tf, tb = done[-1]
+                latest = f"{link(title_of(t, tf, tb), t.relative_to(project).as_posix())} ({date})"
+                verdict = cell(tf.get("verdict"))
+            elif planned:
+                date, t, tf, tb = planned[-1]
+                latest, verdict = link(title_of(t, tf, tb), t.relative_to(project).as_posix()), "planned"
+            else:
+                latest, verdict = "not tested yet", "-"
+            req_rows.append(f"| {link(title_of(part, pf, pbody), 'parts/' + part.name + '/CONTEXT.md')} "
+                            f"| {cell(rid + ': ' + text)} | {latest} | {verdict} |")
+    if req_rows:
+        lines += ["", "## Requirements", "",
+                  "Each requirement with the latest try that tested it. The verdict is that try's, against the bar "
+                  "it set before it ran; the requirement's full wording is on the part page.", "",
+                  "| Part | Requirement | Latest try | Verdict |", "|---|---|---|---|"] + req_rows
     registers = [(r, rf, rbody) for r, (rf, rbody) in ((r, read_note(r)) for r in pages(project))
                  if rf.get("type") == "register"]
     if registers:
@@ -610,6 +690,16 @@ def check(root: Path) -> list:
             bad(ctx, "'updated' should be YYYY-MM-DD or YYYY-MM-DD HH:MM")
         if f.get("status") not in ("done", "dropped"):
             need(ctx, f, "next")
+        open_q, answered_q = open_questions(body), answered_questions(body)
+        for n in sorted(set(open_q) & set(answered_q)):
+            bad(ctx, f"question Q{n} is under both Open questions and Answered questions: keep it in one")
+        for n in sorted({n for n in open_q if open_q.count(n) > 1}):
+            bad(ctx, f"question Q{n} appears twice under Open questions: an id is never reused")
+        for page, n in drafts(p):
+            if n is not None and n not in open_q:
+                bad(page, f"is still marked as a draft waiting on question Q{n}, which is no longer among the "
+                          f"project's open questions: remove the draft line if the page was reviewed, or point "
+                          f"it at an open question")
         started = f.get("status") != "idea"  # an idea may still be a blank page; anything further along may not
         if started:
             unfilled(ctx, body)

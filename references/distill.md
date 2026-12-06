@@ -2,7 +2,12 @@
 
 Turn what projects found, decided and settled on into domain topics, general enough that a different project or another team could use them. You propose the edits and the person approves each one.
 
-1. **Gather.** Collect the tries with a verdict from the projects in scope: one project after an adopt, or every project whose `domains:` lists the domain. Use the tries' `informs:` fields and their tries indexes. Read each try's whole page, not the whole project: the Plan holds the bar it was judged against, and Next often holds the lesson. Evidence is what a try ran. An attempt that is only a line under "Older attempts" has to be written up as a try before it can be cited; list those for the person. Then read each project's `decisions.md`, and the Columns section of each of its registers (not the rows).
+1. **Gather.**
+   - Collect the tries with a verdict from the projects in scope: one project after an adopt, or every project whose `domains:` lists the domain. Use the tries' `informs:` fields and their tries indexes.
+   - Read each try's whole page, not the whole project: the Plan holds the bar it was judged against, and Next often holds the lesson.
+   - Evidence is what a try ran. An attempt that is only a line under "Older attempts" has to be written up as a try before it can be cited; list those for the person.
+   - Then read each project's `decisions.md`, and the Columns section of each of its registers (not the rows).
+   - If a project still has pages waiting for review, say so at the top of the proposal: its recovered tries and decisions have not been checked by the person.
 2. **Take each source for what it can teach.**
    - A try gives what held or failed, and under which condition.
    - A decision gives the reasoning: what was chosen over what, and what made that right. Its "Rejected" line is a lesson too. A decision with no recorded reason teaches nothing: skip it.
@@ -15,7 +20,12 @@ Turn what projects found, decided and settled on into domain topics, general eno
    - `**best practice**`: held up in at least two projects. Link a try from each. Several parts of one project are still one project.
    - `**speculation**`: not tested here. Say why it's believed, and add an idea line for the try that would test it to the `ideas.md` of the part it fits, even if that part is done. If no part fits, or no try could sensibly test it, it goes under the topic's Open questions instead.
 
-   The label comes from the tries, whatever the source. A lesson from a decision takes the label its linked try supports, and cites both. A lesson that rests on a decision alone, with no try behind it, is speculation: the decision, linked as its project's `decisions.md` with its date and title, is why it's believed. So is a claim a try makes in its Why or Next but never ran. A register shape goes in the topic's "How I apply it", saying how many projects it rests on, and becomes a Findings line only when tries back it. If no topic fits, stamp a `pattern` topic for it whose Findings say "None yet".
+   The label comes from the tries, whatever the source:
+
+   - A lesson from a decision takes the label its linked try supports, and cites both.
+   - A lesson that rests on a decision alone, with no try behind it, is speculation. The decision, linked as its project's `decisions.md` with its date and title, is why it's believed.
+   - A claim a try makes in its Why or Next but never ran is speculation too.
+   - A register shape goes in a topic's "How I apply it", saying how many projects it rests on. It becomes a Findings line only when tries back it. If no topic fits, stamp a `pattern` topic for it whose Findings say "None yet".
 
    A result that was tested and came out unclear gets no label: put it under the topic's Open questions. If a later try contradicts a line, keep the line, link the contradicting try, and lower the label. Never delete the earlier evidence.
 6. **Propose before writing.** Show the person the proposed edits, grouped by topic: the topic (existing or new) and its kind, then each line with its label, its evidence and the source it came from (try, decision or register). List the idea lines and the `informs:` tags you would add too. Write only what they approve. This is the check. If the person isn't there, stop here and put the proposal in your report (rule 11).
@@ -24,5 +34,5 @@ Turn what projects found, decided and settled on into domain topics, general eno
    - **New topic:** run `new topic <domain> <slug> --kind <kind>`, rewrite the heading in plain words, then fill `description:` and every section. "How I apply it" holds the steps the tries used: say how many projects that rests on, and leave the person's own habits for them to add. Open questions holds what the tries left unanswered. Under Sources, write "none read yet" if nothing was. Stamp a topic only when you have a line to put in it: check fails a topic that still has template text.
    - **Existing topic:** add the line, or move the label.
    - A written line carries its label, the lesson and its links. The links are its source: don't add a separate source note. An approved topic takes no draft line.
-8. **Tag the tries and the projects.** Add the topic's `domain/topic` id to each cited try's `informs:`, so the try knows what it taught. A try cited only under a topic's Open questions is tagged too. Add the domain to `domains:` on the page of every project whose tries you cited, so sessions on that project read it, and answer any open question about domains that Adopt left there.
+8. **Tag the tries and the projects.** Add the topic's `domain/topic` id to each cited try's `informs:`, so the try knows what it taught. A try cited only under a topic's Open questions is tagged too. Add the domain to `domains:` on the page of every project whose tries you cited, so sessions on that project read it, and move any open question about domains that Adopt left there to Answered questions.
 9. **Check.** Run `index`, then `check`. Check fails a best practice whose tries come from fewer than two projects, a finding with no try, a Findings line with no label, a topic or domain page left unfilled, and a project whose tries inform a domain it doesn't list. Then save with `python _tools/workbench.py commit "Distill <what>"`.

@@ -4,9 +4,16 @@ One try at a time, one part at a time. This is the loop the workbench exists for
 
 ## Plan, before anything runs
 
-1. **Read.** Read the project page, the part's page, its `ideas.md` and `tries/_index.md`, plus the topics of the domains in `domains:` that bear on the idea, and any register the idea touches (the project's `_index.md` lists them). Then run `python _tools/workbench.py find <words>` with the idea's key words: it lists every try and decision in any project that mentions them, with its verdict. Open the ones that look like the same idea. If the idea repeats a try that already failed, here or in another project, or contradicts a finding, say so before planning it.
+1. **Read.**
+   - Read the project page, the part's page, its `ideas.md` and `tries/_index.md`, plus the topics of the domains in `domains:` that bear on the idea, and any register the idea touches (the project's `_index.md` lists them).
+   - Run `python _tools/workbench.py find <words>` with the idea's key words. It lists every try and decision in any project that mentions them, with its verdict. Open the ones that look like the same idea.
+   - If the idea repeats a try that already failed, here or in another project, or contradicts a finding, say so before planning it.
 2. **Stamp.** Run `python _tools/workbench.py new try <project> <part> <slug>`. One try tests one change: if the person wants to compare three variants, that is three tries, each with its own verdict. Fill `description:` with the question in one line.
-3. **Fill the Question and the Plan.** "Success means" must be a concrete result decided now: a threshold on a metric, a behaviour, or a comparison against the current version or a simple baseline. If the person can't say what success looks like, the try isn't ready, so help them say it. If the try tests a requirement on the part page, put its id in `tests:`, for example `tests: [R2]`, and take the bar from that requirement's "Met when". List a requirement even when the try covers only part of it, and say which part. If its "Met when" is unknown, set the bar in the try and ask the person whether that bar should become the requirement's. A planned try changes no other page.
+3. **Fill the Question and the Plan.**
+   - "Success means" must be a concrete result decided now: a threshold on a metric, a behaviour, or a comparison against the current version or a simple baseline. If the person can't say what success looks like, the try isn't ready, so help them say it.
+   - If the try tests a requirement on the part page, put its id in `tests:`, for example `tests: [R2]`, and take the bar from that requirement's "Met when". List a requirement even when the try covers only part of it, and say which part.
+   - If the requirement's "Met when" is unknown, set the bar in the try and ask the person whether that bar should become the requirement's.
+   - A planned try changes no other page.
 4. **Stop and ask.** Show the plan and wait for the person's OK. This is the check, and it is the cheapest point to stop a wasted run. If the person isn't there, the try stays `planned`: the project list shows it as waiting, and nothing runs.
 
 ## Run

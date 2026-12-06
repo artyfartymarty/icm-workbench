@@ -14,7 +14,7 @@ description: {{description}}
 
 ## Requirements
 
-What must be true of this part, numbered. Change one only through a decision that says why.
+What must be true of this part, each with an id. Change one only through a decision that says why.
 
 - R1: {what must be true}. Met when: {how you would know}
 
@@ -29,6 +29,6 @@ What must be true of this part, numbered. Change one only through a decision tha
 
 ## Open questions
 
-- {unknowns about this part}
+- {unknowns about this part, each by the id of its question on the project page}
 
 Ideas: [ideas.md](ideas.md). Tries: [tries/_index.md](tries/_index.md).

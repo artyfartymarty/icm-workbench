@@ -18,6 +18,19 @@ def set_field(path: Path, key: str, value: str) -> None:
     path.write_text(re.sub(rf"^{key}:.*$", f"{key}: {value}", text, count=1, flags=re.M), encoding="utf-8")
 
 
+def set_section(path: Path, name: str, text: str) -> None:
+    """Replace the body of a page's '## name' section, or add the section at the end."""
+    body = path.read_text(encoding="utf-8")
+    m = re.search(rf"^## {re.escape(name)}[ \t]*\n", body, re.M)
+    if not m:
+        path.write_text(body.rstrip("\n") + f"\n\n## {name}\n\n{text}\n", encoding="utf-8")
+        return
+    rest = body[m.end():]
+    n = re.search(r"^## ", rest, re.M)
+    tail = rest[n.start():] if n else ""
+    path.write_text(body[:m.end()] + f"\n{text}\n\n" + tail, encoding="utf-8")
+
+
 def append(path: Path, text: str) -> None:
     path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
 
@@ -567,6 +580,154 @@ class Version(unittest.TestCase):
         self.assertTrue(log.is_file(), "CHANGELOG.md is missing")
         first = next(line for line in log.read_text(encoding="utf-8").splitlines() if line.startswith("## "))
         self.assertIn(wb.VERSION, first)
+
+
+class Review(Bench):
+    """After a draft: open questions and draft pages are counted, and a reviewed page loses its draft line."""
+
+    def drafted(self):
+        self.try_note()
+        project = self.root / "projects" / "demo" / "CONTEXT.md"
+        part = self.root / "projects" / "demo" / "parts" / "model" / "CONTEXT.md"
+        set_section(project, "Open questions", "- Q1: Who owns the nightly run?\n- Q2: Review the drafted pages.")
+        append(part, "\nDraft, waiting for review (open question Q2).\n")
+        return project, part
+
+    def projects_index(self):
+        wb.build_indexes(self.root)
+        return (self.root / "projects" / "_index.md").read_text(encoding="utf-8")
+
+    def test_open_questions_are_read_by_id(self):
+        project, _ = self.drafted()
+        self.assertEqual(wb.open_questions(wb.read_note(project)[1]), [1, 2])
+
+    def test_plain_numbered_questions_still_count(self):
+        project, _ = self.drafted()
+        set_section(project, "Open questions", "1. Who owns the nightly run?\n2. Review the drafted pages.")
+        self.assertEqual(wb.open_questions(wb.read_note(project)[1]), [1, 2])
+
+    def test_template_bullet_is_not_a_question(self):
+        self.try_note()
+        project = self.root / "projects" / "demo" / "CONTEXT.md"
+        self.assertEqual(wb.open_questions(wb.read_note(project)[1]), [])
+
+    def test_an_answered_question_is_no_longer_open(self):
+        project, _ = self.drafted()
+        set_section(project, "Open questions", "- Q2: Review the drafted pages.")
+        set_section(project, "Answered questions",
+                    "- Q1: Who owns the nightly run? Answered 2026-02-01: the platform team.")
+        self.assertEqual(wb.open_questions(wb.read_note(project)[1]), [2])
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_project_list_counts_open_questions(self):
+        self.drafted()
+        lines = self.projects_index().splitlines()
+        names = [c.strip() for c in next(x for x in lines if x.startswith("| Project")).strip("|").split("|")]
+        cells = [c.strip() for c in next(x for x in lines if x.startswith("| [Demo]")).strip("|").split("|")]
+        self.assertEqual(cells[names.index("Open questions")], "2")
+
+    def test_project_list_says_which_drafts_wait_for_review(self):
+        self.drafted()
+        index = self.projects_index()
+        self.assertIn("## Drafts waiting for review", index)
+        self.assertIn("1 draft page, 2 open questions", index)
+
+    def test_no_drafts_no_waiting_section(self):
+        self.try_note()
+        self.assertNotIn("Drafts waiting for review", self.projects_index())
+
+    def test_draft_line_pointing_at_an_answered_question_fails_check(self):
+        project, _ = self.drafted()
+        self.assertEqual(wb.check(self.root), [])
+        set_section(project, "Open questions", "- Q1: Who owns the nightly run?")
+        set_section(project, "Answered questions", "- Q2: Review the drafted pages. Answered 2026-02-01: reviewed.")
+        problems = wb.check(self.root)
+        self.assertTrue(any("parts/model/CONTEXT.md" in p and "Q2" in p and "draft" in p for p in problems), problems)
+
+    def test_the_same_question_cannot_be_open_and_answered(self):
+        project, _ = self.drafted()
+        set_section(project, "Answered questions",
+                    "- Q1: Who owns the nightly run? Answered 2026-02-01: the platform team.")
+        problems = wb.check(self.root)
+        self.assertTrue(any("demo/CONTEXT.md" in p and "Q1" in p for p in problems), problems)
+
+    def test_older_draft_lines_are_read_too(self):
+        _, part = self.drafted()
+        text = part.read_text(encoding="utf-8")
+        part.write_text(text.replace("Draft, waiting for review (open question Q2).",
+                                     "> Draft, waiting for review (project open question 2). Nothing was run."),
+                        encoding="utf-8")
+        self.assertIn("1 draft page", self.projects_index())
+        self.assertEqual(wb.check(self.root), [])
+
+
+class RequirementsTable(Bench):
+    """The project index shows every requirement next to the latest try that tested it."""
+
+    def part_with_requirements(self):
+        path = self.try_note()                        # a done try dated 2026-01-10, verdict worked
+        part = path.parent.parent / "CONTEXT.md"
+        set_section(part, "Requirements",
+                    "- R1: beats the baseline. Met when: the error is lower on the holdout.\n"
+                    "- R2: runs in a minute. Met when: the timer says so.")
+        return path, part
+
+    def index(self):
+        wb.build_indexes(self.root)
+        return (self.root / "projects" / "demo" / "_index.md").read_text(encoding="utf-8")
+
+    def row(self, rid):
+        return next((x for x in self.index().splitlines() if x.startswith("|") and f" {rid}: " in x), "")
+
+    def test_each_requirement_gets_a_row(self):
+        self.part_with_requirements()
+        self.assertIn("## Requirements", self.index())
+        self.assertIn("beats the baseline", self.row("R1"))
+        self.assertNotIn("Met when", self.row("R1"))
+        self.assertIn("not tested yet", self.row("R1"))
+        self.assertIn("not tested yet", self.row("R2"))
+
+    def test_row_shows_the_try_that_tested_it_and_its_verdict(self):
+        path, _ = self.part_with_requirements()
+        set_field(path, "tests", "[R1]")
+        self.assertIn("baseline.md", self.row("R1"))
+        self.assertIn("worked", self.row("R1"))
+        self.assertIn("not tested yet", self.row("R2"))
+
+    def test_the_latest_finished_try_wins(self):
+        path, _ = self.part_with_requirements()
+        set_field(path, "tests", "[R1]")
+        later = self.try_note(slug="second-look", date="2026-02-01", verdict="failed")
+        set_field(later, "tests", "[R1]")
+        self.assertIn("second-look.md", self.row("R1"))
+        self.assertIn("failed", self.row("R1"))
+
+    def test_a_planned_try_shows_until_one_finishes(self):
+        path, _ = self.part_with_requirements()
+        set_field(path, "tests", "[R2]")
+        set_field(path, "status", "planned")
+        self.assertIn("planned", self.row("R2"))
+        self.assertIn("baseline.md", self.row("R2"))
+
+    def test_no_requirements_no_table(self):
+        _, part = self.part_with_requirements()
+        set_section(part, "Requirements", "None stated yet.")
+        self.assertNotIn("## Requirements", self.index())
+
+    def test_template_requirement_is_not_listed(self):
+        self.try_note()
+        self.assertNotIn("## Requirements", self.index())
+
+    def test_dropped_part_is_left_out(self):
+        _, part = self.part_with_requirements()
+        set_field(part, "status", "dropped")
+        self.assertNotIn("## Requirements", self.index())
+
+    def test_index_with_the_table_still_passes_check(self):
+        path, _ = self.part_with_requirements()
+        set_field(path, "tests", "[R1]")
+        wb.build_indexes(self.root)
+        self.assertEqual(wb.check(self.root), [])
 
 
 class CommandLine(Bench):
