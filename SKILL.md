@@ -1,0 +1,74 @@
+---
+name: icm-workbench
+description: Run your project work as an ICM workbench, a local folder (beside or inside your team's wiki repo) where every project keeps its parts, what you tried and why it worked or failed, and its decisions, and where lessons distill into domain knowledge you can hand to other teams. Use for "workbench this", "adopt this project", "bring this project into my workbench", "ICM this project", "start a project", "plan a try", "log what I tried", "that didn't work", "what's on my plate", "distill what we learned", "write a guide for another team". Works for any system with parts, such as data science, automation workflows, data pipelines and apps.
+license: MIT
+---
+
+# ICM Workbench
+
+A workbench is one local folder holding every project you work on and what you learn across them. It runs on ICM (Interpretable Context Methodology): folders carry the structure, plain markdown carries the state, and an agent reads only the files the current step needs. A person can open any folder and see where things stand.
+
+## Three layers, three homes
+
+- **Team wiki** (optional, outside the workbench): current business facts, such as customers, systems and teams. The workbench links them by id and never copies them.
+- **Projects**: applied work. Each project has **parts** (a pipeline stage, a sub-workflow, a model, a dashboard). Each part has **ideas** and **tries** (experiments, tests or changes). Each project keeps its **decisions**.
+- **Domains**: what you learned across projects, with one note per **topic**. Every finding is labelled best practice, finding or speculation, and backed by linked tries.
+
+Knowledge moves one way. A try in a project is **distilled** into a domain topic. A domain is **shared** as a guide for another team. A short, proven procedure can be offered to the team wiki as a skill.
+
+```
+<workbench>/
+├─ AGENTS.md            entry: where things live, routing, session routine
+├─ CONTEXT.md           the file shapes, status values and rules: the schema
+├─ _shared/wiki.md      how to reach the team wiki
+├─ _templates/  _tools/workbench.py
+├─ projects/_index.md   generated: every project by work area, status, next step, tries waiting
+├─ projects/<project>/  CONTEXT.md, decisions.md, _index.md, parts/<part>/{CONTEXT.md, ideas.md, tries/}
+├─ domains/<domain>/    CONTEXT.md, _index.md, <topic>.md
+└─ exports/             guides for other teams (products, regenerated)
+```
+
+The file shapes live in one place, [assets/templates/workbench/CONTEXT.md](assets/templates/workbench/CONTEXT.md), which every workbench copies as its own `CONTEXT.md`. Read it before writing any workbench file.
+
+## Find the workbench, then pick the mode
+
+A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.py`. If one was installed into the repo you are in, `CLAUDE.local.md` names its folder. If there is none, run Setup.
+
+| The person says | Mode | Read |
+|---|---|---|
+| "set up my workbench", "install it into this repo", no workbench yet | Setup | [references/setup.md](references/setup.md) |
+| "start a project", "new project X" | Start | [references/setup.md](references/setup.md), section Start a project |
+| "workbench this", "adopt this project", "ICM this project", pointing at an existing repo or folder | Adopt | [references/adopt.md](references/adopt.md) |
+| "plan a try", "let's test X", "log what I tried", "that didn't work" | Iterate | [references/iterate.md](references/iterate.md) |
+| "distill", "what did we learn", a project milestone or ending | Distill | [references/distill.md](references/distill.md) |
+| "write this up for another team", "guide for X" | Share | [references/share.md](references/share.md) |
+| "what's on my plate", "where was I" | Status | run `python _tools/workbench.py status`, then summarize by area: active projects with their next step, and tries waiting for an OK |
+
+## Rules in every mode
+
+1. **Write only inside the workbench.** A project you adopt, the team wiki, and every other folder are read-only unless the person says otherwise in this conversation. Never run, move, rename or delete their files.
+2. **One home per fact.** A business fact goes by wiki id, method knowledge by domain topic, and each try lives in exactly one part. Link instead of copying.
+3. **Pointers, not data.** Name the table, file, query or commit. Never copy rows, customer lists, credentials or personal data into the workbench. If you meet secrets, say where they are, not what they are.
+4. **Plan before running.** A try states what counts as success before it runs, and the person OKs the plan.
+5. **History only grows.** Tries and decisions are added, never rewritten. A failed try stays: it is the most useful record.
+6. **Don't guess.** Write `unknown` and add an open question. Cite where every recovered fact came from.
+7. **Domains change only with the person's OK.** You draft the edits; they approve.
+8. **Every mode ends at a check.** Run `python _tools/workbench.py index`, then `check`, and fix what it reports. Then the person reviews what the mode lists for them.
+9. **Load only what the step needs.** Keep a step to its pages, its part, and the topics it cites, under about 8,000 tokens. Never read a whole domain or every project.
+
+## Scripts
+
+`scripts/workbench.py` is standard-library Python 3 (tested on 3.11 and 3.14). Setup copies it into the workbench as `_tools/workbench.py`, and every command runs from the workbench root:
+
+- `index`: rebuild every generated `_index.md`.
+- `check`: frontmatter, status values, finding evidence, try dates, and links that must resolve.
+- `status`: what's on your plate.
+- `new project|part|try|domain|topic`: stamps a template and never overwrites.
+
+From the skill folder itself, `init` makes a standalone workbench and `install` injects one into a git repo. An agent without a shell copies templates by hand and checks links by reading them.
+
+## Where it doesn't fit
+
+Shared team writing belongs in the team wiki. Real-time collaboration needs other tools. Comparing metrics across hundreds of runs belongs in an experiment tracker; link its runs from tries. This workbench is for one person's projects and the reasoning behind them.
+
+Built on ICM: Van Clief and McDermott, *Interpretable Context Methodology: Folder Structure as Agent Architecture*, arXiv:2603.16021.

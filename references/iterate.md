@@ -1,0 +1,27 @@
+# Iterate: plan a try, then record it
+
+One try at a time, one part at a time. This is the loop the workbench exists for.
+
+## Plan, before anything runs
+
+1. **Read.** Read the project page, the part's page, its `ideas.md` and `tries/_index.md`, plus the topics of the domains in `domains:` that bear on the idea. If the idea repeats a try that already failed, or contradicts a finding, say so before planning it.
+2. **Stamp.** Run `python _tools/workbench.py new try <project> <part> <slug>`.
+3. **Fill the Question and the Plan.** "Success means" must be a concrete result decided now: a threshold on a metric, a behaviour, or a comparison against the current version or a simple baseline. If the person can't say what success looks like, the try isn't ready, so help them say it.
+4. **Stop and ask.** Show the plan and wait for the person's OK. This is the check, and it is the cheapest point to stop a wasted run.
+
+## Run
+
+Run it the way the project already runs things: its code, its tools, its environment. Outputs stay where the project keeps them. The try note points to them.
+
+## Record, after it runs
+
+1. **Fill the note.** Fill the Result (the numbers that matter, plus a pointer to the full output), Why and Next. Set `status: done` and `verdict:` to worked, failed or unclear. A failed try is complete as it stands; don't soften it.
+2. **Update the pages around it:**
+   - the part's "Where it stands", if the state changed
+   - `ideas.md`: tick the idea, link the try, and add any ideas it raised
+   - `decisions.md`, if the try settled a choice
+   - the project's `next:` and `updated:`
+3. **Flag what it informs.** If the try bears on a domain topic, add `domain/topic` to `informs:` and offer Distill.
+4. **Check.** Run `index`, then `check`.
+
+If a try is abandoned before it runs, set `status: dropped` and add one line saying why.

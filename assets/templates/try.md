@@ -1,0 +1,34 @@
+---
+type: try
+project: {{project}}
+part: {{part}}
+date: {{date}}
+status: planned
+verdict:
+informs: []
+description: {{description}}
+---
+
+# {{title}}
+
+## Question
+
+{What this try should tell us.}
+
+## Plan
+
+- Change: {what is done differently from the current version}
+- Data and code: {pointers: table, query, notebook, repo and commit}
+- Success means: {the result that counts as "worked", decided before running}
+
+## Result
+
+{After it runs: what happened, with the numbers that matter. Point to the full output.}
+
+## Why
+
+{Why it worked or failed. Label a guess as a guess.}
+
+## Next
+
+{What this changes: ideas added or dropped, a decision, a domain topic to update.}
