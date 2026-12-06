@@ -15,6 +15,12 @@ My workbench: every project I work on, what I tried in each and why it worked or
 
 File shapes, status values and rules: [CONTEXT.md](CONTEXT.md).
 
+## My work areas
+
+The functions I juggle. They are the `area:` values projects use, and the project list is grouped by them.
+
+- unknown: ask me at setup, then replace this line with one area per line (for example forecasting, automation, reporting)
+
 ## Route by task
 
 | If | Read first | Then |
@@ -32,5 +38,5 @@ Load only what the step needs. Never read a whole domain or every project.
 1. Name the project and part. Read their pages, the ideas and the tries index.
 2. Before running anything, write the try with `status: planned`: question, plan, what success means. Wait for my OK.
 3. After it runs, fill the result, verdict, why and next. Update the part's "Where it stands", `ideas.md`, and the project's `next:` and `updated:`.
-4. Run `python _tools/workbench.py index`, then `python _tools/workbench.py check`, and fix what check reports.
+4. Run `python _tools/workbench.py index`, then `python _tools/workbench.py check`, and fix what check reports. If the workbench is a git repo, commit with a one-line message saying what changed.
 5. If a result says something general, propose a domain edit. Domains change only with my OK.

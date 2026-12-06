@@ -22,6 +22,12 @@ def append(path: Path, text: str) -> None:
     path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
 
 
+def fill(path: Path) -> None:
+    """Replace every {template prompt} the way a person filling the page would."""
+    text = path.read_text(encoding="utf-8")
+    path.write_text(re.sub(r"(?<!\{)\{[^{}\n]+\}(?!\})", "filled", text), encoding="utf-8")
+
+
 class Bench(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -37,8 +43,10 @@ class Bench(unittest.TestCase):
         if not (self.root / "projects" / project / "parts" / part).exists():
             wb.new(self.root, "part", [project, part])
         path = wb.new(self.root, "try", [project, part, slug], date=date)[0]
+        fill(path)
         set_field(path, "status", "done")
         set_field(path, "verdict", verdict)
+        set_field(path, "description", "Does the change beat the baseline?")
         return path
 
     def topic(self, domain="forecasting", slug="backtests"):
@@ -66,6 +74,10 @@ class InitAndIndex(Bench):
         self.assertIn("Planned tries waiting for an OK", index)
         self.assertIn("demo/parts/intake/tries/2026-02-01-split-workflow.md", index)
         self.assertEqual(wb.check(self.root), [])
+
+    def test_index_writes_only_what_changed(self):
+        wb.new(self.root, "project", ["demo"], area="x")
+        self.assertEqual(wb.build_indexes(self.root), [])
 
     def test_new_refuses_to_overwrite(self):
         wb.new(self.root, "project", ["demo"])
@@ -139,6 +151,40 @@ class Checks(Bench):
         set_field(path, "informs", "[forecasting/nothing]")
         self.assertTrue(any("informs" in p for p in wb.check(self.root)))
 
+    def test_part_can_be_dropped(self):
+        wb.new(self.root, "project", ["demo"], area="x")
+        part = wb.new(self.root, "part", ["demo", "intake"])[0]
+        set_field(part, "status", "dropped")
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_done_try_with_template_text_flagged(self):
+        path = self.try_note()
+        append(path, "\n{What this try should tell us.}\n")
+        self.assertTrue(any("template text" in p for p in wb.check(self.root)))
+
+    def test_planned_try_may_keep_template_text(self):
+        wb.new(self.root, "project", ["demo"], area="x")
+        wb.new(self.root, "part", ["demo", "model"])
+        wb.new(self.root, "try", ["demo", "model", "idea"], date="2026-01-01")
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_done_try_needs_description(self):
+        path = self.try_note()
+        set_field(path, "description", "")
+        self.assertTrue(any("'description' is missing" in p for p in wb.check(self.root)))
+
+    def test_active_project_with_template_text_flagged(self):
+        ctx = wb.new(self.root, "project", ["demo"], area="x")[0]
+        set_field(ctx, "status", "active")
+        self.assertTrue(any("template text" in p for p in wb.check(self.root)))
+        fill(ctx)
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_template_text_in_code_ignored(self):
+        path = self.try_note()
+        append(path, "\n`{'a': 1}`\n```\n{\"json\": true}\n```\n")
+        self.assertEqual(wb.check(self.root), [])
+
     def test_topic_kind_must_be_listed_by_domain(self):
         topic = self.topic()
         set_field(topic, "kind", "vibes")
@@ -154,6 +200,12 @@ class CommandLine(Bench):
         self.assertEqual(self.run_tool("check").returncode, 0)
         append(self.root / "AGENTS.md", "\n[x](gone.md)\n")
         self.assertEqual(self.run_tool("check").returncode, 1)
+
+    def test_status_hides_generated_comment(self):
+        r = self.run_tool("status")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("<!--", r.stdout)
+        self.assertIn("# Projects", r.stdout)
 
     def test_new_from_copied_tool(self):
         r = self.run_tool("new", "project", "demo", "--area", "reporting")
@@ -208,6 +260,18 @@ class Install(unittest.TestCase):
         self.assertTrue((self.host / "workbench" / ".git").exists())
         self.git("add", "-f", "workbench/AGENTS.md")  # git skips files inside a nested repo
         self.assertEqual(self.git("diff", "--cached", "--name-only").stdout.strip(), "")
+
+    def test_reinstall_refreshes_templates_and_reports_schema(self):
+        wb.install(self.host)
+        bench = self.host / "workbench"
+        (bench / "_templates" / "try.md").write_text("old template\n", encoding="utf-8")
+        append(bench / "CONTEXT.md", "\nmy own rule\n")
+        report = wb.install(self.host)
+        skill_try = wb.skill_dir() / "assets" / "templates" / "try.md"
+        self.assertEqual((bench / "_templates" / "try.md").read_text(encoding="utf-8"),
+                         skill_try.read_text(encoding="utf-8"))
+        self.assertIn("my own rule", (bench / "CONTEXT.md").read_text(encoding="utf-8"))
+        self.assertTrue(any("CONTEXT.md, which differs from the skill" in line for line in report), report)
 
     def test_existing_hook_left_alone(self):
         hooks = Path(self.git("rev-parse", "--absolute-git-dir").stdout.strip()) / "hooks"

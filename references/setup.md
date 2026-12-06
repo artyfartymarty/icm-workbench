@@ -32,8 +32,8 @@ Then, with the person's OK, run `git init` there: tries and decisions are histor
 After either placement:
 
 1. Fill `_shared/wiki.md`. Ask how they look things up in the team wiki and what the ids look like. If there is no team wiki, write "none".
-2. Ask for their work areas, the functions they juggle (for example forecasting, automation, reporting). These become the `area:` values.
-3. Run `python _tools/workbench.py check` from the workbench. It must pass on the empty workbench.
+2. Ask for their work areas, the functions they juggle (for example forecasting, automation, reporting). Write them under "My work areas" in the workbench's `AGENTS.md`, one per line. These are the `area:` values projects use.
+3. Run `python _tools/workbench.py check` from the workbench. It must pass on the empty workbench. If the workbench is a git repo, make the first commit.
 4. Tell them how to start a session. Inside a repo: start the agent in that repo as usual. Standalone beside the wiki: start in the workbench; with Claude Code, `claude --add-dir <wiki path>` also loads the wiki's skills.
 
 ## Start a project

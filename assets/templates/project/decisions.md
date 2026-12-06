@@ -1,11 +1,12 @@
 # Decisions: {{title}}
 
-Newest at the bottom. Add entries; never rewrite one. Each entry says what was decided, why, what was rejected, and the evidence: link the try or name the document.
+Newest at the bottom. Add entries; never rewrite one. Each entry says what was decided, who decided it, why, what was rejected, and the evidence: link the try or name the document. "Decided by" is me, a named stakeholder, an agent's suggestion I approved (say when), or `unknown`. An agent's suggestion is never recorded as my decision.
 
 <!--
 Example:
 
 ## 2026-01-15: Forecast weekly, not daily
+Decided by: me, after the planning lead asked for a weekly view.
 Why: most daily series were too sparse to score; the weekly version held up in the backtest (link the try).
 Rejected: daily (too noisy), monthly (too slow for the planners).
 -->

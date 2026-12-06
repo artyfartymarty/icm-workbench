@@ -5,9 +5,10 @@ Bring a project that already exists into the workbench. It could be a repo, a fo
 ## 1. Inventory (read-only)
 
 - **List the tree.** Skip `.git`, virtual environments, `node_modules`, build output, caches and bulk data. Note what each area holds: code, results, data, docs, config or notes.
-- **Read the entry points.** That means the README, docs, handoff or notes files, the top of each main script or workflow file, and the test names.
+- **Read the entry points.** That means the README, docs, handoff or notes files, the top of each main script or workflow file, and the test names. For a long document, list its headings first (`grep -n "^#"`), then read the sections that hold history, results and next steps.
 - **Read the history.** Start with `git log --reverse --format="%h %ad %s" --date=short`; use `git show --stat <hash>` for the commits that changed direction. Also read dated result files, changelogs, and any notes elsewhere the person points to, such as a notes app, a ticket or a wiki page.
-- **Check the size.** If the project is too large to read within budget, ask which part to adopt first.
+- **Check the size.** The inventory may span several reads; the budget in rule 9 applies to each page you write, not to the inventory. If the project is too large even so, ask which part to adopt first. If the person isn't there to ask, adopt the parts with the most history first and list the rest as an open question.
+- **Read-only git only.** Use `git log`, `git show`, `git diff` and `git ls-files`. Not `git status`: it can rewrite the index file.
 
 ## 2. Find the parts
 
@@ -27,31 +28,34 @@ A try is anything attempted that had an outcome: an experiment, a variant, a rew
 
 For each try:
 
-1. Run `python _tools/workbench.py new try <project> <part> <slug> --date <when it happened>`.
-2. Fill the Question, the Plan (what was done) and the Result.
-3. Fill Why. Label a guess as a guess.
-4. Set `status: done` and a verdict.
+1. Run `python _tools/workbench.py new try <project> <part> <slug> --date <when it happened>`. Use the commit date from `git log`; if another source gives a different date, note it in the Result.
+2. Fill `description:` with the question it asked, in one line.
+3. Fill the Question, the Plan (what was done) and the Result. For "Success means", cite the bar if one was set before the run; otherwise write "not recorded before the run".
+4. Fill Why. Label a guess as a guess.
+5. Set `status: done` and a verdict.
 
-Cite the source of every claim inline, for example (commit abc1234), (results/summary.csv) or (README, Phase A). If the outcome was never recorded, the verdict is `unclear` and Why says so. Never invent numbers.
+One try tests one change. A run that tested several variants becomes one try per variant, each with its own verdict; a screen of many candidates is one try whose Result gives the counts.
 
-On the first pass, write up about fifteen tries at most: the ones that changed the project's direction. List the rest one line each in the part's `ideas.md`, under the heading "Older attempts not yet written up".
+Cite the source of every claim inline, for example (commit abc1234), (results/summary.csv) or (README, Phase A). If the outcome was never recorded, the verdict is `unclear` and Why says so. Never invent numbers, and never round or paraphrase one into a new number.
+
+On the first pass, write up about fifteen tries at most: the ones that changed the project's direction. List the rest one line each at the end of the part's `ideas.md`, under a heading you add: `## Older attempts not yet written up`.
 
 ## 4. Recover decisions and open questions
 
-- **Decisions** are choices that closed off alternatives: a model picked, a source dropped, a rule fixed in advance. Add each to `decisions.md` with its date and evidence.
-- **Open questions** are anything you could not find, such as the objective, the stakeholders, or why a choice was made. Write `unknown` in the page and add a numbered question. Never fill a gap with a plausible guess.
+- **Decisions** are choices that closed off alternatives: a model picked, a source dropped, a rule fixed in advance. Add each to `decisions.md` with its date, evidence and "Decided by". If the record shows an agent or tool proposed it, say so; if you can't tell who decided, write `unknown`.
+- **Open questions** are anything you could not find, such as the objective, the stakeholders, or why a choice was made. Write `unknown` in the page and add a numbered question to the project page's Open questions; part pages refer to it by number. Merge unknowns that one answer would settle. Never fill a gap with a plausible guess.
+- **Recovered but unconfirmed.** If the sources suggest an answer, such as an objective stated in an old README, write it with its source, mark it "(unconfirmed)", and add a question asking the person to confirm it.
 
 ## 5. Draft the pages
 
-- **The project page.** Fill the objective, stakeholders, done means, area and domains. Set `source:` to the project's path. Set `status:` from what is on disk: active if it was worked on in the last month or so, otherwise paused. Set `next:` to "Review adopted pages and answer open questions".
-- **Each part page.** Fill What it does, Where it stands (from the latest code and results) and Inputs and outputs.
+- **The project page.** Fill the objective, stakeholders, done means and area. Set `source:` to the project's main path and list other sources under Sources. Set `status:` from the last commit or dated note: `active` if within 30 days, otherwise `paused`. If the person's own notes say otherwise, keep the 30-day value and add an open question. Set `next:` to "Review adopted pages and answer open questions".
+- **Each part page.** Fill What it does, Where it stands (from the latest code and results) and Inputs and outputs. A part the project abandoned is `dropped`.
 - **Ideas.** Seed them from TODOs, notes and "next steps" sections you found.
-
-If the project bears on a domain the person keeps, list it in `domains:`. Don't edit domains yet; that is Distill.
+- **Domains.** `domains:` may only name domains that exist. If the project bears on one the person keeps, list it. If it bears on one that doesn't exist yet, ask before making it with `new domain <slug>` (empty; filling it is Distill), or leave `domains: []` and add an open question.
 
 ## 6. Check
 
-Run `python _tools/workbench.py index`, then `check`, and fix every problem. Confirm the project folder is unchanged; with git, `git status` there shows nothing new from you.
+Run `python _tools/workbench.py index`, then `check`, and fix every problem. `check` also flags template text left in a done try. Confirm the project folder is unchanged: with git, `git diff --stat` is empty and `git ls-files --others --exclude-standard` lists nothing new from you. Then, if the workbench is a git repo, commit: "Adopt <project>".
 
 Then report to the person:
 

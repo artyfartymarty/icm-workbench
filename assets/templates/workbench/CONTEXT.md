@@ -7,17 +7,20 @@ Two shelves. **Projects** hold applied work: what was tried and decided. **Domai
 `projects/<project>/`, named with a kebab-case slug.
 
 - `CONTEXT.md`: the project page.
-  - Frontmatter: `type: project`, `area` (the work function, e.g. forecasting, automation, reporting), `status` (idea, active, paused, done or dropped), `next` (one line), `updated` (YYYY-MM-DD), `description`, `domains` (list of domain slugs), `source` (where the code lives).
-  - Sections: Objective, Stakeholders, Done means, Parts, Business context, Sources, Open questions.
-- `decisions.md`: dated entries, newest at the bottom, never rewritten. Each says what was decided, why, what was rejected, and the evidence.
+  - Frontmatter: `type: project`, `area` (one of the work areas in [AGENTS.md](AGENTS.md)), `status` (idea, active, paused, done or dropped), `next` (one line), `updated` (YYYY-MM-DD), `description`, `domains` (list of domain slugs that exist in `domains/`), `source` (the main place the code lives; list any others under Sources).
+  - Sections: Objective, Stakeholders, Done means, Parts, Business context, Sources, Open questions. Open questions are numbered here, for the whole project; part pages refer to them by number.
+  - Status: `active` if worked on in the last 30 days, otherwise `paused`, unless the person says otherwise.
+- `decisions.md`: dated entries, newest at the bottom, never rewritten. Each says what was decided, by whom, why, what was rejected, and the evidence. "Decided by" is the person, a named stakeholder, an agent's suggestion the person approved (say when), or `unknown`. An agent's suggestion is never recorded as the person's decision.
 - `parts/<part>/`: one piece of the system, such as a pipeline stage, a sub-workflow, a model, a dashboard or an integration. A project has at least one part.
-  - `CONTEXT.md` frontmatter: `type: part`, `status` (active, paused or done), `description`.
+  - `CONTEXT.md` frontmatter: `type: part`, `project`, `status` (active, paused, done or dropped), `description`.
   - `CONTEXT.md` sections: What it does, Where it stands, Inputs and outputs, Open questions.
   - `ideas.md`: things worth trying, one line each with why. A tried idea is ticked and links its try.
-  - `tries/YYYY-MM-DD-<slug>.md`: one experiment, test or change.
-    - Frontmatter: `type: try`, `part`, `date`, `status` (planned, done or dropped), `verdict` (worked, failed or unclear, once done), `informs` (`domain/topic` ids it is evidence for).
-    - Sections: Question, Plan, Result, Why, Next.
+  - `tries/YYYY-MM-DD-<slug>.md`: one experiment, test or change. One try tests one change: several variants make several tries, each with its own verdict.
+    - Frontmatter: `type: try`, `project`, `part`, `date`, `status` (planned, done or dropped), `verdict` (worked, failed or unclear, once done), `informs` (`domain/topic` ids it is evidence for), `description` (the question it asks, in one line; it is the "What it asked" column of the index).
+    - Sections: Question, Plan, Result, Why, Next. For `unclear`, Why says whether the result was never recorded or was recorded but inconclusive.
     - Written before it runs and completed after. Never deleted: a failed try is the point.
+- `description` on any page is one plain line: what the page is about, or for a try, its question.
+- `check` flags template text such as `{What it does}` left in a project page once it is past `idea`, and in a try once it is `done`.
 
 ## Domains
 

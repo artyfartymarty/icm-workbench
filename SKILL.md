@@ -53,8 +53,9 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 5. **History only grows.** Tries and decisions are added, never rewritten. A failed try stays: it is the most useful record.
 6. **Don't guess.** Write `unknown` and add an open question. Cite where every recovered fact came from.
 7. **Domains change only with the person's OK.** You draft the edits; they approve.
-8. **Every mode ends at a check.** Run `python _tools/workbench.py index`, then `check`, and fix what it reports. Then the person reviews what the mode lists for them.
-9. **Load only what the step needs.** Keep a step to its pages, its part, and the topics it cites, under about 8,000 tokens. Never read a whole domain or every project.
+8. **Every mode ends at a check.** Run `python _tools/workbench.py index`, then `check`, and fix what it reports. Then the person reviews what the mode lists for them. If the workbench is a git repo, commit with a one-line message: history only grows, so keep it.
+9. **Load only what the step needs.** Keep a step to its pages, its part, and the topics it cites, under about 8,000 tokens. Never read a whole domain or every project. Adopt's inventory of an outside project is the exception: it reads in several passes, headings first.
+10. **Record who decided.** A decision says who made it. An agent's suggestion, yours included, is never written down as the person's decision.
 
 ## Scripts
 
