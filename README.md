@@ -14,7 +14,7 @@ Eight modes:
 - **Setup**: makes the workbench, standalone or inside a repo you already work in.
 - **Start**: asks for a new project's objective, stakeholders, what done means and its parts, then stamps the pages.
 - **Adopt**: reads an existing project read-only, finds its parts, recovers past tries and decisions from its history (each one cited; git is not required), and drafts the pages.
-- **Shape**: finds what a project has many of and gives each kind that earns it a register, a one-table page.
+- **Shape**: looks for any kind of thing the project has many of and that several parts depend on. If keeping track of them is worth a page, it makes a **register**: one table with one row per thing, and columns chosen for that project. If the project already keeps such a list, it points to it instead.
 - **Iterate**: writes what counts as success before anything runs, waits for your OK, then records the result, the why and the next step.
 - **Distill**: proposes general lessons from the tries as domain topics; you approve each line.
 - **Share**: turns a domain into a short, self-contained guide for one reader, with nothing private in it.
