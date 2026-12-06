@@ -43,6 +43,7 @@ Two shelves. **Projects** hold applied work: what was tried and decided. **Domai
   - `- **finding**: ...` held up once, and links the try. A negative result that held is a finding too.
   - `- **speculation**: ...` not tested yet. Says why it's believed and which try would test it.
 - A result that came out unclear gets no label. It goes under Open questions.
+- Lessons come from a project's tries, its decisions and its registers. The label always comes from the tries: a lesson that rests on a decision alone is speculation and cites the decision. A register shape that recurred goes under "How I apply it".
 
 ## Generated, never edited by hand
 

@@ -16,7 +16,7 @@ Eight modes:
 - **Adopt**: reads an existing project read-only, finds its parts, recovers past tries and decisions from its history (each one cited; git is not required), and drafts the pages.
 - **Shape**: looks for any kind of thing the project has many of and that several parts depend on. If keeping track of them is worth a page, it makes a **register**: one table with one row per thing, and columns chosen for that project. If the project already keeps such a list, it points to it instead.
 - **Iterate**: writes what counts as success before anything runs, waits for your OK, then records the result, the why and the next step.
-- **Distill**: proposes general lessons from the tries as domain topics; you approve each line.
+- **Distill**: reads a project's tries, decisions and registers and proposes general lessons as domain topics. Each lesson has a fixed shape and a label that comes from the tries behind it; you approve each line.
 - **Share**: turns a domain into a short, self-contained guide for one reader, with nothing private in it.
 - **Status**: lists active projects by work area, their next step, and tries waiting for an OK.
 

@@ -16,7 +16,7 @@ A workbench is one local folder holding every project you work on and what you l
 
 **The project decides the structure.** No part or register is fixed in advance. Adopt and Start read what the project is and build the pages it needs, so two projects of different kinds end up with different pages. Each new project reuses the shapes that earlier projects of its kind settled on.
 
-Knowledge moves one way. A try in a project is **distilled** into a domain topic. A domain is **shared** as a guide for another team. A short, proven procedure can be offered to the team wiki as a skill.
+Knowledge moves one way. A project's tries, decisions and registers are **distilled** into domain topics. A domain is **shared** as a guide for another team. A short, proven procedure can be offered to the team wiki as a skill.
 
 ```
 <workbench>/
