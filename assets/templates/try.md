@@ -18,7 +18,7 @@ description: {{description}}
 ## Plan
 
 - Change: {what is done differently from the current version}
-- Data and code: {pointers: table, query, notebook, repo and commit}
+- Touches: {pointers to what this changes or reads: a workflow, file, table, query or notebook, with the repo and commit}
 - Success means: {the result that counts as "worked", decided before running}
 
 ## Result

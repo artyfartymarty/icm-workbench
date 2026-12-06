@@ -9,4 +9,9 @@ Example:
 Decided by: me, after the planning lead asked for a weekly view.
 Why: most daily series were too sparse to score; the weekly version held up in the backtest (link the try).
 Rejected: daily (too noisy), monthly (too slow for the planners).
+
+## 2026-02-03: Retry a failed call three times, then alert
+Decided by: an agent's suggestion, approved by me on 2026-02-03.
+Why: a single retry kept landing inside the other system's nightly restart (link the try).
+Rejected: retrying forever (it hid a real outage for a day).
 -->

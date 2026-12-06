@@ -1,18 +1,20 @@
 ---
 name: icm-workbench
-description: Run your project work as an ICM workbench, a local folder (beside or inside your team's wiki repo) where every project keeps its parts, what you tried and why it worked or failed, and its decisions, and where lessons distill into domain knowledge you can hand to other teams. Use for "workbench this", "adopt this project", "bring this project into my workbench", "ICM this project", "start a project", "plan a try", "log what I tried", "that didn't work", "what's on my plate", "distill what we learned", "write a guide for another team". Works for any system with parts, such as data science, automation workflows, data pipelines and apps.
+description: Run your project work as an ICM workbench, your own local project wiki (beside or inside your team's wiki repo) where every project keeps its parts, what you tried and why it worked or failed, and its decisions, and where lessons distill into domain knowledge you can hand to other teams. It fits itself to each project, so the parts and pages it builds come from what that project is. Use for "workbench this", "adopt this project", "bring this project into my workbench", "ICM this project", "start a project", "shape this project", "plan a try", "log what I tried", "that didn't work", "what's on my plate", "distill what we learned", "write a guide for another team". Works for any system with parts, such as automation workflows, data pipelines, models and apps.
 license: MIT
 ---
 
 # ICM Workbench
 
-A workbench is one local folder holding every project you work on and what you learn across them. It runs on ICM (Interpretable Context Methodology): folders carry the structure, plain markdown carries the state, and an agent reads only the files the current step needs. A person can open any folder and see where things stand.
+A workbench is one local folder holding every project you work on and what you learn across them: your own project wiki, separate from the team's, with a small wiki inside it for each project. It runs on ICM (Interpretable Context Methodology): folders carry the structure, plain markdown carries the state, and an agent reads only the files the current step needs. A person can open any folder and see where things stand.
 
 ## Three layers, three homes
 
 - **Team wiki** (optional, outside the workbench): current business facts, such as customers, systems and teams. The workbench links them by id and never copies them.
-- **Projects**: applied work. Each project has **parts** (a pipeline stage, a sub-workflow, a model, a dashboard). Each part has **ideas** and **tries** (experiments, tests or changes). Each project keeps its **decisions**.
+- **Projects**: applied work. Each project has **parts** (a pipeline stage, a sub-workflow, a model, a dashboard). Each part has **ideas** and **tries** (experiments, tests or changes). Each project keeps its **decisions**, and may keep **registers**: table pages for whatever it has many of, such as integrations or data inputs.
 - **Domains**: what you learned across projects, with one note per **topic**. Every finding is labelled best practice, finding or speculation, and backed by linked tries.
+
+**The project decides the structure.** No part or register is fixed in advance. Adopt and Start read what the project is and build the pages it needs, so an automation, a forecast and an app each end up with a different wiki. Each new project reuses the shapes that earlier projects of its kind settled on.
 
 Knowledge moves one way. A try in a project is **distilled** into a domain topic. A domain is **shared** as a guide for another team. A short, proven procedure can be offered to the team wiki as a skill.
 
@@ -23,7 +25,7 @@ Knowledge moves one way. A try in a project is **distilled** into a domain topic
 ├─ _shared/wiki.md      how to reach the team wiki
 ├─ _templates/  _tools/workbench.py
 ├─ projects/_index.md   generated: every project by work area, status, next step, tries waiting
-├─ projects/<project>/  CONTEXT.md, decisions.md, _index.md, parts/<part>/{CONTEXT.md, ideas.md, tries/}
+├─ projects/<project>/  CONTEXT.md, decisions.md, _index.md, <register>.md, parts/<part>/{CONTEXT.md, ideas.md, tries/}
 ├─ domains/<domain>/    CONTEXT.md, _index.md, <topic>.md
 └─ exports/             guides for other teams (products, regenerated)
 ```
@@ -39,6 +41,7 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 | "set up my workbench", "install it into this repo", no workbench yet | Setup | [references/setup.md](references/setup.md) |
 | "start a project", "new project X" | Start | [references/setup.md](references/setup.md), section Start a project |
 | "workbench this", "adopt this project", "ICM this project", pointing at an existing repo or folder | Adopt | [references/adopt.md](references/adopt.md) |
+| "shape this project", "list its integrations", "what does this project need", a project that has outgrown its pages | Shape | [references/shape.md](references/shape.md). Adopt and Start also run it as a step. |
 | "plan a try", "let's test X", "log what I tried", "that didn't work" | Iterate | [references/iterate.md](references/iterate.md) |
 | "distill", "what did we learn", a project milestone or ending | Distill | [references/distill.md](references/distill.md) |
 | "write this up for another team", "guide for X" | Share | [references/share.md](references/share.md) |
@@ -62,9 +65,9 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 `scripts/workbench.py` is standard-library Python 3 (tested on 3.11 and 3.14). Setup copies it into the workbench as `_tools/workbench.py`, and every command runs from the workbench root:
 
 - `index`: rebuild every generated `_index.md`.
-- `check`: frontmatter, status values, finding evidence, try dates, and links that must resolve.
+- `check`: frontmatter, status values, finding evidence, try dates, template text left in a page that should be filled, and links that must resolve.
 - `status`: what's on your plate.
-- `new project|part|try|domain|topic`: stamps a template and never overwrites.
+- `new project|part|try|register|domain|topic`: stamps a template and never overwrites.
 
 From the skill folder itself, `init` makes a standalone workbench and `install` injects one into a git repo. An agent without a shell copies templates by hand and checks links by reading them.
 

@@ -1,6 +1,6 @@
 ---
 type: domain
-kinds: [concept, method, model, data, evaluation, tool, pitfall]
+kinds: [concept, method, tool, pattern, pitfall]
 description: {{description}}
 ---
 

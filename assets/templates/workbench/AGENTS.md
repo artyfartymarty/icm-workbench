@@ -8,6 +8,7 @@ My workbench: every project I work on, what I tried in each and why it worked or
 |---|---|
 | `projects/` | one folder per project. [The list](projects/_index.md) shows status and next step, grouped by work area. |
 | `projects/<p>/parts/<part>/` | one part of a project's system: its page, `ideas.md` and `tries/` |
+| `projects/<p>/<register>.md` | a register: one table of something that project has many of, such as its integrations or data inputs. The project's `_index.md` lists them. |
 | `domains/` | what I learned across projects: one folder per domain, one note per topic. [The list](domains/_index.md). |
 | `exports/` | guides made from a domain for other teams. Regenerated, never the source. |
 | `_shared/wiki.md` | how to reach the team wiki for business facts |
@@ -26,10 +27,10 @@ The functions I juggle. They are the `area:` values projects use, and the projec
 | If | Read first | Then |
 |---|---|---|
 | "what's on my plate", switching projects | `projects/_index.md` | open that project's `CONTEXT.md` and `_index.md` |
-| working on project X, part Y | `projects/X/CONTEXT.md`, then `parts/Y/CONTEXT.md`, `ideas.md`, `tries/_index.md` | plan a try |
+| working on project X, part Y | `projects/X/CONTEXT.md` and `_index.md`, then `parts/Y/CONTEXT.md`, `ideas.md`, `tries/_index.md`, and any register the work touches | plan a try |
 | a business fact (customer, system, team) | `_shared/wiki.md` | look it up there; link its id, never copy it |
 | method knowledge | the topics of the domains in the project's `domains:` | cite the topic |
-| adopt a project, plan or record a try, distill, share | the icm-workbench skill | follow its mode |
+| adopt a project, shape it, plan or record a try, distill, share | the icm-workbench skill | follow its mode |
 
 Load only what the step needs. Never read a whole domain or every project.
 

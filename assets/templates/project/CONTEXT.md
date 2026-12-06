@@ -27,7 +27,7 @@ source: unknown
 
 ## Parts
 
-Each part's status and tries are in [_index.md](_index.md), which is generated. Add a part with `python _tools/workbench.py new part {{slug}} <part>`.
+Each part's status and tries, and this project's registers, are in [_index.md](_index.md), which is generated. Add a part with `python _tools/workbench.py new part {{slug}} <part>`.
 
 ## Business context
 

@@ -49,16 +49,21 @@ On the first pass, write up about fifteen tries at most: the ones that changed t
 ## 5. Draft the pages
 
 - **The project page.** Fill the objective, stakeholders, done means and area. Set `source:` to the project's main path and list other sources under Sources. Set `status:` from the last commit or dated note: `active` if within 30 days, otherwise `paused`. If the person's own notes say otherwise, keep the 30-day value and add an open question. Set `next:` to "Review adopted pages and answer open questions".
-- **Each part page.** Fill What it does, Where it stands (from the latest code and results) and Inputs and outputs. A part the project abandoned is `dropped`.
+- **Each part page.** Fill `description:` and every section: What it does, Where it stands (from the latest code and results), Inputs and outputs, Open questions. A part the project abandoned is `dropped`.
 - **Ideas.** Seed them from TODOs, notes and "next steps" sections you found.
 - **Domains.** `domains:` may only name domains that exist. If the project bears on one the person keeps, list it. If it bears on one that doesn't exist yet, ask before making it with `new domain <slug>` (empty; filling it is Distill), or leave `domains: []` and add an open question.
 
-## 6. Check
+## 6. Shape the project
 
-Run `python _tools/workbench.py index`, then `check`, and fix every problem. `check` also flags template text left in a done try. Confirm the project folder is unchanged: with git, `git diff --stat` is empty and `git ls-files --others --exclude-standard` lists nothing new from you. Then, if the workbench is a git repo, commit: "Adopt <project>".
+Follow [shape.md](shape.md): find what this project has many of, and give each kind that earns it a register. This is the step where the workbench fits itself to the project. Don't skip it, and don't force it: a project with nothing that repeats gets no register.
+
+## 7. Check
+
+Run `python _tools/workbench.py index`, then `check`, and fix every problem. `check` also flags template text left in the project page, a part page, a register or a done try. Confirm the project folder is unchanged: with git, `git diff --stat` is empty and `git ls-files --others --exclude-standard` lists nothing new from you. Then, if the workbench is a git repo, commit: "Adopt <project>".
 
 Then report to the person:
 
+- the registers you made, each with what it lists, its columns and its row count, for them to approve, change or drop
 - the parts and the file map, as one table
 - the tries recovered per part, with counts by verdict
 - the open questions, numbered, for them to answer

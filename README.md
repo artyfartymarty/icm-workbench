@@ -1,8 +1,8 @@
 # icm-workbench
 
-An agent skill that runs your project work as an **ICM workbench**: one local folder where every project keeps its parts, what you tried and why it worked or failed, and the decisions you made, and where those lessons distill into domain knowledge you can hand to other teams. It follows the open [Agent Skills](https://agentskills.io) format, so it works in any agent that reads `SKILL.md` (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot and others).
+An agent skill that runs your project work as an **ICM workbench**: your own local project wiki, where every project keeps its parts, what you tried and why it worked or failed, and the decisions you made, and where those lessons distill into domain knowledge you can hand to other teams. It fits itself to each project: point it at one and it builds the pages that project needs. It follows the open [Agent Skills](https://agentskills.io) format, so it works in any agent that reads `SKILL.md` (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot and others).
 
-It is built for the person who juggles several projects across several kinds of work (forecasting models, automation workflows, data pipelines, dashboards) and whose team already keeps a wiki of business facts. The wiki tells an agent about the business. It doesn't remember that you tried a change last month and why it failed, who the project is for, which part of the system is done, or what you learned that the next project should reuse. The workbench does.
+It is built for the person who juggles several projects across several kinds of work (automation workflows, forecasting models, data pipelines, dashboards) and whose team already keeps a wiki of business facts. The wiki tells an agent about the business. It doesn't remember that you tried a change last month and why it failed, who the project is for, which part of the system is done, or what you learned that the next project should reuse. The workbench does.
 
 - Method: [Interpretable Context Methodology: Folder Structure as Agent Architecture](https://arxiv.org/abs/2603.16021) (Van Clief & McDermott). Folders carry the structure, plain markdown carries the state, and an agent reads only the files the current step needs.
 - Sibling skill: [icm-architect](https://github.com/RinDig/icm-architect), which designs any process into an ICM workspace. icm-workbench is one such workspace, made reusable.
@@ -12,14 +12,14 @@ It is built for the person who juggles several projects across several kinds of 
 | Layer | Holds | Lives in |
 |---|---|---|
 | Team wiki (optional) | current business facts: customers, systems, teams, metrics | your team's repo. The workbench links them by id and never copies them. |
-| Projects | applied work. Each project has **parts** (a pipeline stage, a sub-workflow, a model, a dashboard). Each part has **ideas** and **tries**. Each project keeps its **decisions**. | `projects/` |
+| Projects | applied work, one small wiki per project. Each project has **parts** (a pipeline stage, a sub-workflow, a model, a dashboard). Each part has **ideas** and **tries**. Each project keeps its **decisions**, and **registers** for whatever it has many of. | `projects/` |
 | Domains | what you learned across projects, one note per **topic** (a method, a model, a pitfall). Every line is labelled and backed by tries. | `domains/` |
 
 Knowledge moves one way:
 
 ```mermaid
 flowchart LR
-  W[Team wiki<br/>business facts] -. linked by id .-> P[Project<br/>parts, ideas, tries, decisions]
+  W[Team wiki<br/>business facts] -. linked by id .-> P[Project<br/>parts, registers, tries, decisions]
   P -- distill --> D[Domain<br/>topics with labelled findings]
   D -- share --> G[Guide for another team]
   D -. offer, if short and proven .-> S[Skill in the team wiki]
@@ -33,13 +33,30 @@ Every line in a domain topic carries a label that the checker enforces:
 
 That is what makes a guide for a teammate on another scope trustworthy: they can see which advice is proven, which is one result, and which is a hunch.
 
+## It fits itself to each project
+
+No project type is built in. When you point the skill at a project, it reads what is there and decides two things from it:
+
+- **The parts.** One per job the system does: a part per sub-workflow for an automation, or data, model and evaluation for a forecast.
+- **The registers.** A register is one table page for one kind of thing the project has many of, with one row per thing. The skill looks for what repeats across the parts, proposes a register for each kind that earns one, and picks columns that matter for that project.
+
+| Point it at | It may propose | With a column such as |
+|---|---|---|
+| an automation with sub-workflows | `integrations.md`: the outside systems it calls | what happens when the call fails |
+| a forecast or model | `inputs.md`: every data input | when each value becomes known |
+| a data pipeline | `datasets.md` | who owns it and when it refreshes |
+| an app or service | `environments.md` | who can reach it |
+
+These are examples, not a menu: the project decides. When a second project needs the same register, it reuses the first one's columns, so the workbench fits your kinds of work a little better with every project you add.
+
 ## What it does
 
 | You say | Mode | What happens |
 |---|---|---|
 | "set up my workbench", "install it into this repo" | Setup | makes the workbench, standalone or inside a repo you already work in |
 | "start a project" | Start | asks objective, stakeholders, done-means and parts, then stamps the pages |
-| "workbench this", "adopt this project", "ICM this project" | Adopt | reads an existing repo or folder **read-only**, finds its parts, recovers past tries and decisions from commits, notebooks and notes (each one cited), and drafts the project pages |
+| "workbench this", "adopt this project", "ICM this project" | Adopt | reads an existing repo or folder **read-only**, finds its parts, recovers past tries and decisions from commits, notebooks and notes (each one cited), drafts the project pages, and builds the registers that project needs |
+| "shape this project", "list its integrations" | Shape | finds what a project has many of and gives each kind that earns it a register. Adopt and Start run it as a step. |
 | "plan a try", "let's test X", "that didn't work" | Iterate | writes what counts as success *before* anything runs, waits for your OK, then records the result, the why and the next step |
 | "distill what we learned" | Distill | proposes general lessons from the tries into domain topics, labelled honestly; you approve each line |
 | "write a guide for another team" | Share | turns a domain into a self-contained guide with an "apply this to your scope" checklist and nothing private in it |
@@ -58,14 +75,18 @@ workbench/
 ├─ _tools/workbench.py  index, check, status, new
 ├─ projects/
 │  ├─ _index.md         generated: every project by area, its status and next step, tries waiting
-│  └─ demand-forecast/
-│     ├─ CONTEXT.md     objective, stakeholders, done means, business context, sources
-│     ├─ decisions.md   append-only: what was decided, why, what was rejected
-│     └─ parts/
-│        └─ backtesting/
-│           ├─ CONTEXT.md   what this part does and where it stands
-│           ├─ ideas.md     things worth trying, ticked off as tries happen
-│           └─ tries/2026-03-04-rolling-origin-folds.md   question, plan, result, why, next
+│  ├─ order-intake/     an automation: one part per sub-workflow
+│  │  ├─ CONTEXT.md     objective, stakeholders, done means, business context, sources
+│  │  ├─ decisions.md   append-only: what was decided, by whom, why, what was rejected
+│  │  ├─ integrations.md   a register: each outside system it calls, the trigger, what happens on failure
+│  │  └─ parts/
+│  │     └─ validate-order/
+│  │        ├─ CONTEXT.md   what this part does and where it stands
+│  │        ├─ ideas.md     things worth trying, ticked off as tries happen
+│  │        └─ tries/2026-03-04-retry-with-backoff.md   question, plan, result, why, next
+│  └─ demand-forecast/  a model: parts for data, features, training and backtesting
+│     ├─ inputs.md      a different register: each data input and when its values become known
+│     └─ ...
 ├─ domains/
 │  └─ forecasting/
 │     ├─ CONTEXT.md     scope, the kinds of topic it holds, start here
@@ -73,7 +94,7 @@ workbench/
 └─ exports/             guides for other teams: products, regenerated, never linked into the workbench
 ```
 
-A project can be anything with parts: an n8n system with several sub-workflows, a model with data prep, features, training and evaluation stages, a pipeline, an app.
+A project can be anything with parts: an n8n system with several sub-workflows, a model with data prep, features, training and evaluation stages, a pipeline, an app. The two projects above have different pages because they are different kinds of work. Neither layout was built in.
 
 ## Install
 
@@ -111,7 +132,7 @@ The dry run lists every change before anything is written. The install:
 
 **It never edits the team's tracked `CLAUDE.md`.** A changed tracked file shows up in every `git status`, gets in the way of `git pull --rebase` and the team's own publish scripts, and one careless `git add -A` would push your private notes to everyone. `CLAUDE.local.md` gives the same loading with none of that risk. The tradeoff: other agents (Codex, Cursor) don't read `CLAUDE.local.md`, so outside Claude Code you point them at `workbench/AGENTS.md` yourself.
 
-To update, pull your clone and run `install` again: the skill and `_tools/workbench.py` are refreshed and every note is kept. To remove it, run `uninstall`: it reverses everything except the `workbench/` folder, which is yours.
+To update, pull your clone and run `install` again. The skill, `_tools/` and `_templates/` are refreshed, the rules page (`workbench/CONTEXT.md`) is updated unless you edited it, and every note is kept. To remove it, run `uninstall`: it reverses everything except the `workbench/` folder, which is yours.
 
 ### Or keep it standalone
 
@@ -132,9 +153,10 @@ From a workbench (`python _tools/workbench.py ...`):
 | `new project <slug> --area <area>` | stamps a project page and its decisions log |
 | `new part <project> <part>` | stamps a part with its ideas list and tries folder |
 | `new try <project> <part> <slug> [--date YYYY-MM-DD]` | stamps a dated try (use `--date` when recording past work) |
+| `new register <project> <slug>` | stamps a register: a table page for one kind of thing the project has many of |
 | `new domain <slug>` / `new topic <domain> <slug> --kind <kind>` | stamps a domain or a topic |
 | `index` | rebuilds every generated `_index.md` |
-| `check` | frontmatter, status values, verdicts, try dates, finding evidence, broken links, self-contained exports; exits 1 on any problem |
+| `check` | frontmatter, status values, verdicts, try dates, finding evidence, template text left in a page that should be filled, broken links, self-contained exports; exits 1 on any problem |
 | `status` | what's on your plate |
 
 From the skill folder: `init`, `install`, `uninstall` (with `--folder`, `--title`, `--dry-run`, `--no-git`, `--no-hook`).
@@ -142,7 +164,7 @@ From the skill folder: `init`, `install`, `uninstall` (with `--folder`, `--title
 ## What's inside
 
 - `SKILL.md`: the method. Load it first; it routes to the rest.
-- `references/`: one file per mode (setup, adopt, iterate, distill, share), read only when that mode runs.
+- `references/`: one file per mode (setup, adopt, shape, iterate, distill, share), read only when that mode runs.
 - `assets/templates/`: the blank pages and the workbench's own `AGENTS.md` and `CONTEXT.md` (the schema).
 - `scripts/workbench.py`: standard-library Python, copied into each workbench as `_tools/workbench.py`. An agent without a shell can skip it and copy templates by hand.
 - `scripts/test_workbench.py`: run `python -m unittest discover -s scripts` from this folder (the install tests need git).

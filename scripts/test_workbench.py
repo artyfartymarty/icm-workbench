@@ -52,7 +52,19 @@ class Bench(unittest.TestCase):
     def topic(self, domain="forecasting", slug="backtests"):
         if not (self.root / "domains" / domain).exists():
             wb.new(self.root, "domain", [domain])
-        return wb.new(self.root, "topic", [domain, slug], kind="method")[0]
+        path = wb.new(self.root, "topic", [domain, slug], kind="method")[0]
+        fill(path)
+        set_field(path, "description", "How to cut backtest folds.")
+        return path
+
+    def register(self, project="demo", slug="inputs"):
+        """A filled register with one row."""
+        if not (self.root / "projects" / project).exists():
+            wb.new(self.root, "project", [project], area="forecasting")
+        path = wb.new(self.root, "register", [project, slug])[0]
+        fill(path)
+        set_field(path, "description", "Every data input the project reads.")
+        return path
 
 
 class InitAndIndex(Bench):
@@ -185,10 +197,88 @@ class Checks(Bench):
         append(path, "\n`{'a': 1}`\n```\n{\"json\": true}\n```\n")
         self.assertEqual(wb.check(self.root), [])
 
+    def test_unfilled_topic_flagged(self):
+        wb.new(self.root, "domain", ["forecasting"])
+        wb.new(self.root, "topic", ["forecasting", "backtests"], kind="method")
+        self.assertTrue(any("backtests.md" in p and "template text" in p for p in wb.check(self.root)))
+
+    def test_topic_needs_description(self):
+        topic = self.topic()
+        set_field(topic, "description", "")
+        self.assertTrue(any("backtests.md" in p and "'description' is missing" in p for p in wb.check(self.root)))
+
+    def test_part_page_must_be_filled_once_the_project_is_past_idea(self):
+        ctx = wb.new(self.root, "project", ["demo"], area="x")[0]
+        part = wb.new(self.root, "part", ["demo", "intake"])[0]
+        fill(ctx)
+        set_field(ctx, "status", "active")
+        problems = wb.check(self.root)
+        self.assertTrue(any("parts/intake/CONTEXT.md" in p and "template text" in p for p in problems), problems)
+        self.assertTrue(any("parts/intake/CONTEXT.md" in p and "'description' is missing" in p for p in problems), problems)
+        fill(part)
+        set_field(part, "description", "Takes orders in and validates them.")
+        self.assertEqual(wb.check(self.root), [])
+
     def test_topic_kind_must_be_listed_by_domain(self):
         topic = self.topic()
         set_field(topic, "kind", "vibes")
         self.assertTrue(any("'kind: vibes'" in p for p in wb.check(self.root)))
+
+
+class Registers(Bench):
+    """A register is a table page for one kind of thing a project has many of."""
+
+    def test_new_register_stamps_a_page_in_the_project(self):
+        wb.new(self.root, "project", ["demo"], area="automation")
+        path = wb.new(self.root, "register", ["demo", "integrations"])[0]
+        self.assertEqual(path, self.root / "projects" / "demo" / "integrations.md")
+        front, _ = wb.read_note(path)
+        self.assertEqual((front.get("type"), front.get("project")), ("register", "demo"))
+
+    def test_register_name_cannot_shadow_a_project_page(self):
+        wb.new(self.root, "project", ["demo"], area="x")
+        for name in ("context", "decisions"):
+            with self.assertRaisesRegex(wb.WorkbenchError, "reserved"):
+                wb.new(self.root, "register", ["demo", name])
+
+    def test_unfilled_register_flagged(self):
+        wb.new(self.root, "project", ["demo"], area="x")
+        wb.new(self.root, "register", ["demo", "inputs"])
+        self.assertTrue(any("inputs.md" in p and "template text" in p for p in wb.check(self.root)))
+
+    def test_filled_register_passes(self):
+        self.register()
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_register_without_rows_flagged(self):
+        path = self.register()
+        lines = path.read_text(encoding="utf-8").splitlines()
+        self.assertTrue(lines[-1].startswith("| filled"), lines[-1])  # the one data row
+        path.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")
+        self.assertTrue(any("has no rows" in p for p in wb.check(self.root)))
+
+    def test_project_index_lists_registers_with_row_counts(self):
+        path = self.register()
+        append(path, "| holidays | public holidays by region | `data/holidays.csv` | known ahead | in use | - |\n")
+        wb.build_indexes(self.root)
+        index = (self.root / "projects" / "demo" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("## Registers", index)
+        self.assertIn("| [Inputs](inputs.md) | Every data input the project reads. | 2 |", index)
+
+    def test_project_without_registers_has_no_registers_section(self):
+        wb.new(self.root, "project", ["demo"], area="x")
+        index = (self.root / "projects" / "demo" / "_index.md").read_text(encoding="utf-8")
+        self.assertNotIn("## Registers", index)
+
+    def test_stray_page_in_a_project_folder_flagged(self):
+        wb.new(self.root, "project", ["demo"], area="x")
+        (self.root / "projects" / "demo" / "notes.md").write_text("# Notes\n\nloose text\n", encoding="utf-8")
+        self.assertTrue(any("notes.md" in p and "type: register" in p for p in wb.check(self.root)))
+
+    def test_literal_braces_in_backticks_are_not_template_text(self):
+        path = self.register(slug="endpoints")
+        append(path, "| get-user | reads one user | `GET /users/{id}` | none | in use | - |\n")
+        self.assertEqual(wb.check(self.root), [])
 
 
 class CommandLine(Bench):
@@ -272,6 +362,18 @@ class Install(unittest.TestCase):
                          skill_try.read_text(encoding="utf-8"))
         self.assertIn("my own rule", (bench / "CONTEXT.md").read_text(encoding="utf-8"))
         self.assertTrue(any("CONTEXT.md, which differs from the skill" in line for line in report), report)
+
+    def test_reinstall_updates_a_schema_the_person_never_edited(self):
+        wb.install(self.host)
+        bench = self.host / "workbench"
+        pristine = bench / "_templates" / "workbench" / "CONTEXT.md"  # the schema as it was last installed
+        pristine.parent.mkdir(parents=True, exist_ok=True)
+        for old in (bench / "CONTEXT.md", pristine):
+            old.write_text("rules from an older version of the skill\n", encoding="utf-8")
+        report = wb.install(self.host)
+        schema = wb.skill_dir() / "assets" / "templates" / "workbench" / "CONTEXT.md"
+        self.assertEqual((bench / "CONTEXT.md").read_text(encoding="utf-8"), schema.read_text(encoding="utf-8"))
+        self.assertTrue(any("CONTEXT.md to the skill's current rules" in line for line in report), report)
 
     def test_existing_hook_left_alone(self):
         hooks = Path(self.git("rev-parse", "--absolute-git-dir").stdout.strip()) / "hooks"

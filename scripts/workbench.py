@@ -14,6 +14,7 @@ Inside a workbench (the copy in _tools/):
     python _tools/workbench.py new project SLUG [--area AREA]
     python _tools/workbench.py new part PROJECT PART
     python _tools/workbench.py new try PROJECT PART SLUG [--date YYYY-MM-DD]
+    python _tools/workbench.py new register PROJECT SLUG   a table page for one kind of thing the project has many of
     python _tools/workbench.py new domain SLUG
     python _tools/workbench.py new topic DOMAIN SLUG [--kind KIND]
 
@@ -51,6 +52,8 @@ LINK = re.compile(r"\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+\"[^\"]*\")?\)")
 LABEL_LINE = re.compile(r"^(\s*)[-*]\s+\*\*(best practice|finding|speculation)\*\*", re.I)
 BULLET = re.compile(r"^(\s*)[-*]\s")
 SKIP_DIRS = {"_templates", "_tools", "node_modules", "__pycache__"}
+PROJECT_PAGES = ("CONTEXT.md", "decisions.md", "_index.md")  # every other page in a project folder is a register
+RESERVED = ("context", "decisions", "index")
 BEGIN, END = "icm-workbench:begin", "icm-workbench:end"
 
 
@@ -150,6 +153,23 @@ def projects(root: Path) -> list:
 def parts(project: Path) -> list:
     base = project / "parts"
     return sorted(d for d in base.iterdir() if d.is_dir() and (d / "CONTEXT.md").is_file()) if base.is_dir() else []
+
+
+def pages(project: Path) -> list:
+    """Markdown pages directly in a project folder besides its own three. Each must be a register."""
+    return sorted(f for f in project.glob("*.md") if f.name not in PROJECT_PAGES)
+
+
+def table_rows(body: str) -> int:
+    """Data rows in the last table of a page. Its header and separator lines are not counted."""
+    runs, run = [], 0
+    for line in re.sub(r"<!--.*?-->", "", body, flags=re.S).splitlines() + [""]:
+        if line.lstrip().startswith("|"):
+            run += 1
+        elif run:
+            runs.append(run)
+            run = 0
+    return max(0, runs[-1] - 2) if runs else 0
 
 
 def tries(part: Path) -> list:
@@ -268,6 +288,13 @@ def _project_index(project: Path) -> Path:
                      f"| {cell(pf.get('description'))} | {n['worked']} | {n['failed']} | {n['unclear']} | {planned} |")
     if not parts(project):
         lines.append("| (no parts yet: `python _tools/workbench.py new part " + project.name + " <part>`) | | | | | | |")
+    registers = [(r, rf, rbody) for r, (rf, rbody) in ((r, read_note(r)) for r in pages(project))
+                 if rf.get("type") == "register"]
+    if registers:
+        lines += ["", "## Registers", "", "| Register | What it lists | Rows | Updated |", "|---|---|---|---|"]
+        for r, rf, rbody in registers:
+            lines.append(f"| {link(title_of(r, rf, rbody), r.name)} | {cell(rf.get('description'))} "
+                         f"| {table_rows(rbody)} | {cell(rf.get('updated'))} |")
     rows = sorted(_try_rows(project), key=lambda r: r[0], reverse=True)
     lines += ["", "## Latest tries", ""]
     if rows:
@@ -423,6 +450,12 @@ def check(root: Path) -> list:
         elif allowed is not None and value not in allowed:
             bad(path, f"'{key}: {value}' should be one of {', '.join(allowed)}")
 
+    def unfilled(path, body, lead="still has", fix="fill it, or write unknown and add an open question"):
+        left = _template_text(body)
+        if left:
+            bad(path, f"{lead} template text {left}: {fix}. Literal braces go in backticks.")
+        return bool(left)
+
     for p in projects(root):
         ctx = p / "CONTEXT.md"
         if not SLUG.match(p.name):
@@ -436,19 +469,35 @@ def check(root: Path) -> list:
             bad(ctx, "'updated' should be YYYY-MM-DD")
         if f.get("status") not in ("done", "dropped"):
             need(ctx, f, "next")
-        left = _template_text(body) if f.get("status") != "idea" else None
-        if left:
-            bad(ctx, f"still has template text {left}: fill it, or write unknown and add an open question")
+        started = f.get("status") != "idea"  # an idea may still be a blank page; anything further along may not
+        if started:
+            unfilled(ctx, body)
         for d in as_list(f.get("domains")):
             if not (root / "domains" / d / "CONTEXT.md").is_file():
                 bad(ctx, f"domains: '{d}' has no domains/{d}/CONTEXT.md")
         if (p / "tries").is_dir():
             bad(p / "tries", "tries belong in parts/<part>/tries/")
+        for page in pages(p):
+            rf, rbody = read_note(page)
+            if rf.get("type") != "register":
+                bad(page, "a page beside CONTEXT.md and decisions.md must be a register (frontmatter 'type: register'); "
+                          "otherwise move its content into a part page or delete it")
+                continue
+            if not SLUG.match(page.stem):
+                bad(page, "register file name should be a kebab-case slug")
+            if rf.get("project") and rf.get("project") != p.name:
+                bad(page, f"'project: {rf.get('project')}' but the file is in projects/{p.name}/")
+            need(page, rf, "description")
+            if not unfilled(page, rbody) and table_rows(rbody) == 0:
+                bad(page, "register has no rows: fill it or delete the file")
         for part in parts(p):
             pctx = part / "CONTEXT.md"
-            pf, _ = read_note(pctx)
+            pf, pbody = read_note(pctx)
             need(pctx, pf, "type", ["part"])
             need(pctx, pf, "status", PART_STATUS)
+            if started:
+                need(pctx, pf, "description")
+                unfilled(pctx, pbody)
             for t in tries(part):
                 tf, tbody = read_note(t)
                 need(t, tf, "type", ["try"])
@@ -464,9 +513,7 @@ def check(root: Path) -> list:
                 if tf.get("status") == "done":
                     need(t, tf, "verdict", VERDICTS)
                     need(t, tf, "description")
-                    left = _template_text(tbody)
-                    if left:
-                        bad(t, f"done but still has template text {left}: fill it or delete the line")
+                    unfilled(t, tbody, lead="done but still has", fix="fill it or delete the line")
                 for ident in as_list(tf.get("informs")):
                     bits = str(ident).split("/")
                     if len(bits) != 2 or not (root / "domains" / bits[0] / f"{bits[1]}.md").is_file():
@@ -481,6 +528,8 @@ def check(root: Path) -> list:
             tf, body = read_note(t)
             need(t, tf, "type", ["topic"])
             need(t, tf, "kind", kinds or None)
+            need(t, tf, "description")
+            unfilled(t, body, fix="fill it, or delete the topic if it holds nothing yet")
             for label, block in _label_blocks(body):
                 projs = set()
                 for target in _links_in_text(block):
@@ -564,6 +613,17 @@ def new(root: Path, what: str, names: list, area: str = "", kind: str = "", date
             raise WorkbenchError(f"no part '{part}' in '{project}'; make it with: new part {project} {part}")
         values = {"title": title_from_slug(slug), "project": project, "part": part, "date": date, "description": ""}
         made.append(_stamp(tpl / "try.md", base / "tries" / f"{date}-{slug}.md", values))
+    elif what == "register" and len(names) == 2:
+        project, slug = names
+        _check_slug(project, slug)
+        if slug in RESERVED:
+            raise WorkbenchError(f"'{slug}' is reserved for the project's own pages; name the register after "
+                                 f"the kind of thing it lists, like inputs or integrations")
+        base = root / "projects" / project
+        if not (base / "CONTEXT.md").is_file():
+            raise WorkbenchError(f"no project '{project}'; make it with: new project {project}")
+        values = {"title": title_from_slug(slug), "project": project, "description": "", "date": date}
+        made.append(_stamp(tpl / "register.md", base / f"{slug}.md", values))
     elif what == "domain" and len(names) == 1:
         (slug,) = names
         _check_slug(slug)
@@ -578,7 +638,7 @@ def new(root: Path, what: str, names: list, area: str = "", kind: str = "", date
         made.append(_stamp(tpl / "topic.md", root / "domains" / domain / f"{slug}.md", values))
     else:
         raise WorkbenchError("usage: new project SLUG | new part PROJECT PART | new try PROJECT PART SLUG | "
-                             "new domain SLUG | new topic DOMAIN SLUG")
+                             "new register PROJECT SLUG | new domain SLUG | new topic DOMAIN SLUG")
     build_indexes(root)
     return made
 
@@ -618,6 +678,14 @@ def init(target: Path, title: str = "My workbench", wiki_location: str = "") -> 
             dst = target / path.relative_to(templates / "workbench")
             if not dst.exists():
                 made.append(_stamp(path, dst, values))
+    # The rules page follows the skill unless the person edited it. The copy in _templates/ records what was
+    # installed last time, which is how an edit is told apart from an older version.
+    rules, installed = target / "CONTEXT.md", target / "_templates" / "workbench" / "CONTEXT.md"
+    current = (templates / "workbench" / "CONTEXT.md").read_text(encoding="utf-8")
+    if installed.is_file() and rules.read_text(encoding="utf-8") == installed.read_text(encoding="utf-8") != current:
+        write(rules, current)
+        made.append(rules)
+    write(installed, current)
     for path in sorted(templates.iterdir()):
         if path.name == "workbench":
             continue
@@ -739,10 +807,15 @@ def install(host: Path, folder: str = "workbench", title: str = "My workbench", 
 
     step(f"copy the skill to {skill_dst.relative_to(host).as_posix()}/"
          + (" (replacing the older copy)" if skill_dst.exists() else ""), put_skill)
-    schema = src / "assets" / "templates" / "workbench" / "CONTEXT.md"
-    if (bench / "CONTEXT.md").is_file() and (bench / "CONTEXT.md").read_text(encoding="utf-8") != schema.read_text(encoding="utf-8"):
-        report.append(f"kept your {folder}/CONTEXT.md, which differs from the skill's version. To take new rules, compare it "
-                      f"with {skill_dst.relative_to(host).as_posix()}/assets/templates/workbench/CONTEXT.md")
+    rules, installed = bench / "CONTEXT.md", bench / "_templates" / "workbench" / "CONTEXT.md"
+    current = (src / "assets" / "templates" / "workbench" / "CONTEXT.md").read_text(encoding="utf-8")
+    if rules.is_file() and rules.read_text(encoding="utf-8") != current:
+        would = "would " if dry_run else ""
+        if installed.is_file() and installed.read_text(encoding="utf-8") == rules.read_text(encoding="utf-8"):
+            report.append(f"{would}update {folder}/CONTEXT.md to the skill's current rules (you had not edited it)")
+        else:
+            report.append(f"{would}keep your {folder}/CONTEXT.md, which differs from the skill's version. To take new rules, "
+                          f"compare it with {skill_dst.relative_to(host).as_posix()}/assets/templates/workbench/CONTEXT.md")
     step(f"set up the workbench in {folder}/ (notes are kept; _tools/ and _templates/ are refreshed)",
          lambda: init(bench, title, wiki_location=f"`..` (this workbench sits inside the repo at {host.name}/)"))
     if git_init:
