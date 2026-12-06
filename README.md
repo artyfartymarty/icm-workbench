@@ -92,6 +92,7 @@ Then ask your agent to "adopt this project", "start a project", or "what's on my
 - `references/`: one file per mode, read only when that mode runs.
 - `assets/templates/`: the blank pages a workbench copies, and its own `AGENTS.md` and `CONTEXT.md` (the schema).
 - `scripts/workbench.py`: standard-library Python 3 that a workbench copies into `_tools/`. It stamps new pages, rebuilds the indexes, checks the files, searches past tries and decisions across projects, and commits. An agent without a shell can skip it.
+- `CHANGELOG.md`: what each version changed. `python scripts/workbench.py --version` prints the one you have.
 - `scripts/test_workbench.py`: the script's tests. Run `python -m unittest discover -s scripts`.
 
 Built on ICM and on the invariants of icm-architect (MIT). Not affiliated with either. MIT licensed.

@@ -551,6 +551,24 @@ class Stale(Bench):
         self.assertIn("2026-01-10", r.stdout)
 
 
+class Version(unittest.TestCase):
+    """One version number, in the script; the changelog and the command line agree with it."""
+
+    def test_version_is_three_numbers(self):
+        self.assertRegex(wb.VERSION, "^[0-9]+[.][0-9]+[.][0-9]+$")
+
+    def test_version_flag_prints_it(self):
+        r = subprocess.run([sys.executable, wb.__file__, "--version"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(wb.VERSION, r.stdout)
+
+    def test_changelog_leads_with_this_version(self):
+        log = Path(wb.__file__).resolve().parent.parent / "CHANGELOG.md"
+        self.assertTrue(log.is_file(), "CHANGELOG.md is missing")
+        first = next(line for line in log.read_text(encoding="utf-8").splitlines() if line.startswith("## "))
+        self.assertIn(wb.VERSION, first)
+
+
 class CommandLine(Bench):
     def run_tool(self, *args):
         return subprocess.run([sys.executable, str(self.root / "_tools" / "workbench.py"), *args],
@@ -632,6 +650,26 @@ class Install(unittest.TestCase):
 
     def git(self, *args):
         return subprocess.run(["git", "-C", str(self.host), *args], capture_output=True, text=True)
+
+    def test_install_says_which_version_it_put_in(self):
+        lines = wb.install(self.host)
+        self.assertTrue(any(f"version {wb.VERSION}" in line for line in lines), lines)
+
+    def test_update_says_which_version_it_replaced(self):
+        wb.install(self.host)
+        copy = self.host / ".claude" / "skills" / "project-logbook" / "scripts" / "workbench.py"
+        text = copy.read_text(encoding="utf-8")
+        copy.write_text(text.replace(f'VERSION = "{wb.VERSION}"', 'VERSION = "0.0.9"'), encoding="utf-8")
+        lines = wb.install(self.host)
+        self.assertTrue(any("0.0.9" in line and wb.VERSION in line for line in lines), lines)
+
+    def test_update_over_a_copy_with_no_version(self):
+        wb.install(self.host)
+        copy = self.host / ".claude" / "skills" / "project-logbook" / "scripts" / "workbench.py"
+        text = copy.read_text(encoding="utf-8")
+        copy.write_text(text.replace(f'VERSION = "{wb.VERSION}"', ""), encoding="utf-8")
+        lines = wb.install(self.host, dry_run=True)
+        self.assertTrue(any("unversioned" in line and wb.VERSION in line for line in lines), lines)
 
     def test_install_leaves_the_host_clean(self):
         wb.install(self.host, title="Bench")

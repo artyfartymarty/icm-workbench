@@ -41,6 +41,7 @@ except Exception:
     pass
 
 SKILL_NAME = "project-logbook"
+VERSION = "0.1.0"  # the one place the version lives; CHANGELOG.md leads with it
 PROJECT_STATUS = ["active", "idea", "paused", "done", "dropped"]
 PART_STATUS = ["active", "paused", "done", "dropped"]
 TRY_STATUS = ["planned", "done", "dropped"]
@@ -963,6 +964,15 @@ def _claude_local_block(folder: str, host_agents: bool = False) -> str:
     )
 
 
+def _installed_version(skill_dst: Path):
+    """The version of the copy already in a host repo: None if there is no copy, 'unversioned' if it predates versions."""
+    script = skill_dst / "scripts" / "workbench.py"
+    if not script.is_file():
+        return None
+    found = re.search(r'^VERSION = "([^"]+)"', script.read_text(encoding="utf-8", errors="replace"), re.M)
+    return found.group(1) if found else "unversioned"
+
+
 def install(host: Path, folder: str = "workbench", title: str = "My workbench", dry_run: bool = False,
             git_init: bool = True, hook: bool = True) -> list:
     """Inject the skill and a workbench into a git repo (the host). Safe to run again to update."""
@@ -1001,8 +1011,10 @@ def install(host: Path, folder: str = "workbench", title: str = "My workbench", 
             shutil.rmtree(skill_dst)
         shutil.copytree(src, skill_dst, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
 
-    step(f"copy the skill to {skill_dst.relative_to(host).as_posix()}/"
-         + (" (replacing the older copy)" if skill_dst.exists() else ""), put_skill)
+    had = _installed_version(skill_dst)
+    replacing = "" if had is None else (" (replacing an unversioned copy)" if had == "unversioned"
+                                        else f" (replacing version {had})")
+    step(f"copy the skill, version {VERSION}, to {skill_dst.relative_to(host).as_posix()}/{replacing}", put_skill)
     rules, installed = bench / "CONTEXT.md", bench / "_templates" / "workbench" / "CONTEXT.md"
     current = (src / "assets" / "templates" / "workbench" / "CONTEXT.md").read_text(encoding="utf-8")
     if rules.is_file() and rules.read_text(encoding="utf-8") != current:
@@ -1100,6 +1112,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["init", "install", "uninstall", "index", "check", "status", "find", "new", "commit"])
     ap.add_argument("names", nargs="*")
+    ap.add_argument("--version", action="version", version=f"{SKILL_NAME} {VERSION}")
     ap.add_argument("--root")
     ap.add_argument("--area", default="")
     ap.add_argument("--kind", default="")
