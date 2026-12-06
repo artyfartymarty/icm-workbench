@@ -1,6 +1,6 @@
 # Team wiki: where business facts live
 
-Fill this in once per machine. If your team has no wiki, write "none" as the location; write "none" on the next two lines as well; business facts then go in each project's Business context section.
+Fill this in once per machine. If your team has no wiki, write "none" as the location and on the next two lines, and delete the "In a session" line. Business facts then go in each project's Business context section.
 
 - Location: {{wiki_location}}
 - How to look something up: {fill in: the wiki's own skill or command, or "read its README first"}

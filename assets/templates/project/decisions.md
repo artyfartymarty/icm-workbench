@@ -1,6 +1,6 @@
 # Decisions: {{title}}
 
-Newest at the bottom. Add entries; never rewrite one. Each entry says what was decided, who decided it, why, what was rejected, and the evidence: link the try or name the document. "Decided by" is me, a named stakeholder, an agent's suggestion I approved (say when), or `unknown`. An agent's suggestion is never recorded as my decision.
+Newest at the bottom. Add entries; never rewrite one. Each entry says what was decided, who decided it, why, what was rejected, and the evidence: link the try or name the document. "Decided by" is me, a named stakeholder, the project's author by name or role, an agent's suggestion I approved (say when), or `unknown`. An agent's suggestion is never recorded as my decision.
 
 <!--
 Entry format:

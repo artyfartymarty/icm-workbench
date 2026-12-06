@@ -11,12 +11,12 @@ Before you start: if the workbench's work areas (in `AGENTS.md`) or its wiki pag
 - **Read the entry points.** That means the README, docs, handoff or notes files, the top of each main script, and the test names. For a long document, list its headings first (`grep -n "^#"`), then read the sections that hold history, results and next steps. For a machine-written file, read its structure and skip the parameter values.
 - **Read the history.** With git, start with `git log --reverse --format="%h %ad %s" --date=short` and use `git show --stat <hash>` for the commits that changed direction. Without git, the history is in dated notes and handoffs, changelogs, dated result files, backup or versioned file names, timestamps inside exports, and last of all file dates. Say on the project page which of these you used. Also read any notes elsewhere the person points to.
 - **Check the size.** The inventory may span several reads; the budget in rule 9 applies to each page you write, not to the inventory. If the project is too large even so, ask which part to adopt first. If the person isn't there to ask, adopt the parts with the most history first and list the rest as an open question.
-- **Read-only git only.** Use `git log`, `git show`, `git diff` and `git ls-files`. Not `git status`: it can rewrite the index file.
-- **Note the state you found.** Without git, write down the newest modified time in the project (bulk folders aside) before you read on, so step 7 can confirm nothing changed.
+- **Read-only git only.** Use `git log`, `git show` and `git ls-files`. Plain `git status` and `git diff` can rewrite the index file, so run them as `git --no-optional-locks status --porcelain` and `git -c diff.autoRefreshIndex=false diff`.
+- **Note the state you found**, so step 7 can confirm nothing changed. With git, keep the output of `git --no-optional-locks status --porcelain`: the project may already hold uncommitted work. Without git, write down the newest modified time in the project (bulk folders aside) before you read on.
 
 ## 2. Find the parts
 
-Group the files by the job they do in the system. A part may hold several files, and one file may serve two parts. Aim for three to seven parts. A project still at the design stage may have only one or two: make a part for what has been started or planned in detail, and list the rest on the project page. With no code yet, group the jobs the design describes and map each part to its sections of the documents. Name them by job, never by file or tool.
+Group the files by the job they do in the system. A part may hold several files, and one file may serve two parts. Aim for three to seven parts. A project still at the design stage may have only one or two: make a part for what has been started or planned in detail, and list the rest on the project page. With no code yet, group the jobs the design describes and map each part to its sections of the documents. Name them by job, never by file or tool. Keep requirements that one change will be judged against on the same part: a try can list only its own part's requirements in `tests:`.
 
 What every part stands on (the runtime, the database, deployment, shared config) can be a part of its own. Work that cuts across the others then has a home.
 
@@ -39,7 +39,7 @@ For each try:
 2. Fill `description:` with the question it asked, in one line.
 3. Fill the Question, the Plan (what was done) and the Result. For "Success means", cite the bar if one was set before the run; otherwise write "not recorded before the run".
 4. Fill Why. Label a guess as a guess.
-5. Set `status: done` and a verdict. A fix that held is `worked`. If the outcome was never recorded, or the test could not be run, the verdict is `unclear` and Why starts by saying which. A change that is still in place but whose outcome was never recorded is `unclear` too.
+5. Set `status: done` and a verdict. A fix that held is `worked`. If the outcome was never recorded, or the test could not be run, the verdict is `unclear` and Why starts by saying which. A change that is still in place but whose outcome was never recorded is `unclear` too. A run that changed nothing and only looked is judged like any other: `worked` if what it looked at was right, `failed` if it was not.
 
 One try tests one change. A run that tested several variants becomes one try per variant, each with its own verdict; a screen of many candidates is one try whose Result gives the counts.
 
@@ -79,12 +79,14 @@ Until the person has reviewed them, the tries and decisions you recover are draf
 - Write a requirement only where the project states one, such as a spec, an acceptance test or a bar fixed before a run, and cite it. Never invent one from what the code happens to do.
 - Where the project states none, write "none stated yet" and add an open question.
 - If the project has its own spec, don't copy it. Take only the bars a try would be judged against (acceptance or exit criteria and hard constraints), about five per part at most, and point to the spec for the rest.
-- If the source states a rule but not how to tell it is met, write "Met when: unknown" and add an open question.
+- If the source states a rule but not how to tell it is met, write "Met when: unknown" and add an open question. If the way to tell is evident, write it, mark it "(unconfirmed)" and ask the person to confirm.
+- A rule that was fixed in advance is a decision and a requirement at once. Write both: the `decisions.md` entry is the history (who fixed it and why), the requirement is the bar in force now, and it cites the entry.
+- Then go back to the recovered tries and fill `tests:` on each one that was judged against a requirement that already existed when it ran. A try older than the requirement leaves it empty.
 
 **The rest**
 
 - **Say what you could not see.** Where the real state lives in a running system you may not touch, write "as recorded on" with the date and the source, and "nothing was run". Add an open question listing what has to be checked live.
-- **Ideas.** Seed them from TODOs, notes and "next steps" sections you found.
+- **Ideas.** Seed them from TODOs, notes and "next steps" sections you found. A part with none says "None yet."
 - **Domains.** `domains:` may only name domains that exist. If the project bears on one the person keeps, list it. If it bears on one that doesn't exist yet, ask before making it with `new domain <slug>` (empty; filling it is Distill), or leave `domains: []` and add an open question.
 
 ## 6. Shape the project
@@ -97,7 +99,7 @@ Everything Adopt writes is a draft until the person has reviewed it, whether or 
 
 Run `python _tools/workbench.py index`, then `check`, and fix every problem. `check` also flags template text left in the project page, a part page, a register or a done try.
 
-Confirm the project folder is unchanged. With git, `git diff --stat` is empty and `git ls-files --others --exclude-standard` lists nothing new from you. Without git, nothing in it is newer than the time you noted in step 1.
+Confirm the project folder is unchanged. With git, `git --no-optional-locks status --porcelain` prints what it printed in step 1. Without git, nothing in it is newer than the time you noted in step 1.
 
 Then save with `python _tools/workbench.py commit "Adopt <project>"`.
 

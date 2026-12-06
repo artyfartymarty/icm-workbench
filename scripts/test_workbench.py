@@ -729,6 +729,20 @@ class RequirementsTable(Bench):
         wb.build_indexes(self.root)
         self.assertEqual(wb.check(self.root), [])
 
+    def test_a_link_in_a_requirement_does_not_break_the_index(self):
+        _, part = self.part_with_requirements()
+        set_section(part, "Requirements",
+                    "- R1: standard library only ([decisions.md](../../decisions.md), 2026-01-05). "
+                    "Met when: nothing has to be installed.")
+        row = self.row("R1")
+        self.assertIn("standard library only (decisions.md, 2026-01-05)", row)
+        self.assertNotIn("../../decisions.md", row)
+        self.assertEqual(wb.check(self.root), [])
+
+    def test_copied_text_loses_its_links_and_code_stays(self):
+        self.assertEqual(wb.cell("see [the try](tries/a.md) first"), "see the try first")
+        self.assertEqual(wb.cell("uses `rows[0](x)` as it is"), "uses `rows[0](x)` as it is")
+
 
 class CommandLine(Bench):
     def run_tool(self, *args):

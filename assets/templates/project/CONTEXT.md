@@ -31,7 +31,7 @@ Each part's status and tries, and this project's registers, are in [_index.md](_
 
 ## Business context
 
-{Wiki ids this project touches, such as a system, a team or a customer segment. Links, not facts. Write none if there is no team wiki or nothing applies.}
+{Wiki ids this project touches, such as a system, a team or a customer segment. Links, not facts. If there is no team wiki, the business facts this project needs go here instead, each with its source. Write none if nothing applies.}
 
 ## Sources
 

@@ -51,3 +51,9 @@ After either placement:
 4. Shape the project: follow [shape.md](shape.md) to decide whether what it has many of earns a register. A new project often has none yet.
 5. Set `status: active` and a concrete `next:`.
 6. Run `index`, then `check`. Check fails a page with template text once the project is past `idea`. Save with `python _tools/workbench.py commit "Start <project>"`, then report the next step.
+
+If the person isn't there, or answered only part of step 1:
+
+- Fill the pages from what they said and from the project's own documents, and cite each source. For what neither gives, write `unknown` and add an open question.
+- The pages are drafts. Add one open question asking for the review, and put the draft line (rule 11) under the heading of each page you filled. A `decisions.md` with no entry yet takes no line.
+- Only a missing area stops the mode, when the workbench has more than one: `new project` needs it, and it is the person's to name.

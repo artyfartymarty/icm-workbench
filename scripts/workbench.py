@@ -154,8 +154,15 @@ def as_list(value) -> list:
     return [value] if value else []
 
 
+def _plain(text: str) -> str:
+    """Markdown links replaced by their text, code spans left alone. A link copied into an index
+    would be read from another folder and point somewhere else."""
+    return "".join(piece if piece.startswith("`") else LINK.sub(lambda m: m.group(0)[1:m.group(0).index("]")], piece)
+                   for piece in re.split(r"(`[^`]*`)", text))
+
+
 def cell(value) -> str:
-    return str(value or "-").replace("|", "\\|").replace("\n", " ").strip() or "-"
+    return _plain(str(value or "-")).replace("|", "\\|").replace("\n", " ").strip() or "-"
 
 
 def link(text: str, target: str) -> str:
