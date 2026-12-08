@@ -37,12 +37,9 @@ If more than three pass, keep the ones a part has to look up to run correctly ah
 
 ## 4. Propose, then fill
 
-Propose in two steps, so that a "no" costs little:
+Run on its own with the person there, propose before you fill, in one message: the candidate kinds, one line each (the name, about how many there are, and the test it passes or fails), and for the ones that pass, the columns you would give them. Fill the ones they pick.
 
-1. Show the person the candidate kinds, one line each: the name, about how many there are, and the test it passes or fails.
-2. For the kinds they pick, show the columns. Then fill.
-
-If the person isn't there, draft the registers that pass and mark each page as a draft (rule 11). In the open question that asks for the review, name the kinds you turned down and the test each failed. Inside Adopt or Start that is the mode's own review question: don't add a second one. If nothing passes, list the kinds and the test each failed in one open question.
+Inside Adopt or Start, and whenever the person isn't there, don't stop to propose. Draft the registers that pass and mark each page as a draft (rule 11): the review covers them. In the open question that asks for the review, name the kinds you turned down and the test each failed. Inside Adopt or Start that is the mode's own review question: don't add a second one. If nothing passes, say so there, or in your report when there is no review question.
 
 For each register, run `python _tools/workbench.py new register <project> <slug>`, then:
 
@@ -50,8 +47,8 @@ For each register, run `python _tools/workbench.py new register <project> <slug>
 - Add one row per thing that exists in the project today. Something half-built that other work already depends on gets a row whose Status says so. If you can't establish that a thing still exists, give it a row with Status `unknown`. An idea for a new one goes in a part's `ideas.md`.
 - Keep a cell to a few words or one short sentence. A register is a table to scan. What needs a paragraph goes on the part page or in a try, and the cell links it.
 - Use pointers, not data: the file, table, document or wiki id. Never rows, keys or tokens.
-- Cite where a row came from when it isn't obvious, the way Adopt cites tries. When a whole column comes from one source, cite it once in the Columns section.
-- Write `unknown` in a cell you could not establish, and add an open question to the project page. Cells waiting on the same answer share one question.
+- Cite where a row came from when it isn't obvious, the way Adopt cites tries. When a whole column comes from one source, cite it once in the Columns section. What you saw for yourself in a file is a source too: name the file and what you looked at.
+- Write `unknown` in a cell you could not establish. Add an open question to the project page only where rule 6 calls for one; cells waiting on the same answer share it.
 - In Tries, link a try when its question was about this row or the row first appeared in it, and a decision as `decisions.md` with its date and title. Write `-` if there is none.
 - Put code, paths and expressions in backticks, so braces in them aren't taken for template text.
 
@@ -59,7 +56,7 @@ Then tidy the pages around it:
 
 - On each part page that lists the same things, link the register and drop the duplicate list.
 - If filling a register shows that a page is wrong, correct the page and say so in your report: pages say how things are now. A try or a decision is never corrected this way. Add an open question instead.
-- Once the person has approved the outcome, record it in `decisions.md`: the registers made and the kinds turned down, each with its reason, so a later Shape doesn't argue them again.
+- Once the person has approved the outcome, record it in `decisions.md`: the registers made and the kinds turned down, each with its reason, so a later Shape doesn't argue them again. The entry says the registers were your suggestion, and when the person approved them. Inside Adopt or Start, the entry that closes the review holds this: don't add another.
 
 ## 5. Keep it true
 

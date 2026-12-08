@@ -4,6 +4,18 @@ What changed in each version. The version number lives in `scripts/workbench.py`
 
 Numbers follow semantic versioning. Below 1.0 the file shapes and commands may still change between versions.
 
+## 0.2.1 (2026-12-08)
+
+Fewer questions. A review used to walk the person through every open question, part, requirement and register, and some things were asked twice.
+
+- A new rule holds in every mode: **ask little, and ask once.** Read before asking. Never ask what a page, a source or the conversation already answers, and never ask one matter twice. Say what was found and let the person correct it. One round holds four questions at most.
+- **Adopt** opens a question only for what the person alone can say and what changes the pages or the next step: five at most, the one that asks for the review included. Anything else it could not establish is marked where it stands. What has to be checked on a live system becomes an idea for a try. With the person there, Adopt goes straight into Review instead of reporting first.
+- **Review** is one summary, short enough to read in a minute, and one round of questions. What the person does not correct stands as drafted.
+- **Setup** asks its two things together. **Start** asks three: what the project is for and what done means, which area, and the parts.
+- **Shape** drafts its registers inside Adopt and Start instead of proposing them in two steps: the review covers them.
+
+Rehearsed twice: a fresh agent adopted and reviewed a small throwaway project with four questions in one message, and a second one, after the fixes the first run pointed to, with two. Under 0.2.0 the same project had ended with ten.
+
 ## 0.2.0 (2026-12-06)
 
 Rehearsed end to end before release: fresh agents took two small throwaway projects through the whole loop (Adopt, Start, Review, tries, a requirement change, and a Distill across both). Where they had to guess, the instructions now say what to do.

@@ -55,19 +55,20 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 3. **Pointers, not data.** Name the table, file, query or commit. Never copy rows, customer lists, credentials or personal data into the workbench. Leave closed any file whose name says it holds secrets, such as `.env` or a login, key or token file. If you meet secrets anyway, say where they are, not what they are.
 4. **Plan before running.** A try states what counts as success before it runs, and the person OKs the plan.
 5. **History only grows.** Tries and decisions are added, never rewritten. A failed try stays: it is the most useful record. A page you drafted yourself is yours to correct until the person has reviewed it.
-6. **Don't guess.** Write `unknown` and add an open question. Cite where every recovered fact came from.
+6. **Don't guess.** Write `unknown`, and cite where every recovered fact came from. Open a question only for a gap that the person alone can fill and whose answer changes the pages or the next step. One question covers every gap that one answer would settle.
 7. **Domains change only with the person's OK.** You draft the edits; they approve.
 8. **Every mode ends at a check.** Run `python _tools/workbench.py index`, then `check`, and fix what it reports. Save with `python _tools/workbench.py commit "<what changed>"`, which commits only when the workbench is its own git repo. Never run `git add` or `git commit` for the workbench yourself: it may sit inside a repo that isn't yours to write to. Then the person reviews what the mode lists for them. If `commit` prints "not committed", the mode is still finished: tell the person nothing was saved and why.
 9. **Load only what the step needs.** Keep a step to its pages, its part, and the topics it cites, under about 8,000 tokens. Never read every project. The modes that survey are the exception: Adopt's inventory, Shape run on its own, Distill gathering tries, and Share reading one domain. They read in several passes, indexes and headings first, then only the sections they need.
 10. **Record who decided.** A decision says who made it. An agent's suggestion, yours included, is never written down as the person's decision.
 11. **If the person isn't there, draft and say so.** Where a mode says to propose and wait:
-    - Write the draft, and add one open question to the project page asking for the review. It asks for the review and nothing else: anything else you need confirmed is a question of its own.
+    - Write the draft, and add one open question to the project page asking for the review. It asks for the review and nothing else. What was recovered but not confirmed is marked where it stands and is covered by the review: it gets no question of its own.
     - Mark each page you drafted, `decisions.md` included, with one line under its heading: "Draft, waiting for review (open question Q<n>)." Tries and `ideas.md` don't take the line: a recovered try is covered by its project's question, and a planned try is marked by its status alone.
     - Where a step needs something only the person knows, such as their work areas, and no answer is on file, stop that step and report it.
     - A draft is never recorded as approved, and a planned try is never run.
     - Domains are the exception: nothing is written there without the person's OK (rule 7), so put the proposed lines in your report.
 
     Drafts are cleared in Review, with the person.
+12. **Ask little, and ask once.** Read before you ask: never ask what a page, a source or this conversation already answers, and never ask one matter twice in other words. Say what you found or what you would do, and let the person correct it, instead of asking for a yes on each item. What only the person knows goes into one short round: four questions at most, in plain words. A second round is only for something an answer newly raised. What can wait stays an open question on its page and is asked when its answer is needed.
 
 ## Scripts
 

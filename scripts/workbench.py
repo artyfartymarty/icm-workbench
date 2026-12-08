@@ -41,7 +41,7 @@ except Exception:
     pass
 
 SKILL_NAME = "project-logbook"
-VERSION = "0.2.0"  # the one place the version lives; CHANGELOG.md leads with it
+VERSION = "0.2.1"  # the one place the version lives; CHANGELOG.md leads with it
 PROJECT_STATUS = ["active", "idea", "paused", "done", "dropped"]
 PART_STATUS = ["active", "paused", "done", "dropped"]
 TRY_STATUS = ["planned", "done", "dropped"]

@@ -68,7 +68,8 @@ This page itself follows the skill: installing a newer version replaces it unles
 1. **One home per fact.** Link, don't copy. Business facts go by wiki id, method knowledge by domain topic, and each try lives in exactly one part. What a project already records in one place gets a pointer, not a second copy.
 2. **Pointers, not data.** Name the table, file, query or commit. Never paste rows, customer lists, credentials or personal data.
 3. **History only grows.** Tries and decisions are added, never rewritten. Pages (`CONTEXT.md`) say where things stand now. A draft may still be corrected until I have reviewed it.
-4. **Don't guess.** Write `unknown` and add an open question.
+4. **Don't guess.** Write `unknown`. Open a question only for what I alone can answer and what changes the next step.
 5. **Plan before running.** Decide what counts as success before seeing the result.
 6. **Domains change only with my OK.**
 7. **Check before stopping.** `python _tools/workbench.py check` passes before a session ends. Save with `python _tools/workbench.py commit "<what changed>"`, never with `git` directly: it commits only when this workbench is its own git repo.
+8. **Ask me little, and once.** Read before you ask. Tell me what you found and let me correct it. Four questions at most in one go, and never the same matter twice.

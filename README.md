@@ -36,9 +36,9 @@ What you learn stops leaving with the session. That is the difference between an
 Nine modes:
 
 - **Setup**: makes the workbench, standalone or inside a repo you already work in.
-- **Start**: asks for a new project's objective, stakeholders, what done means and its parts, then stamps the pages.
+- **Start**: asks what a new project is for, what done means and what its parts are, then stamps the pages.
 - **Adopt**: reads an existing project read-only, finds its parts, recovers past tries and decisions from its history (each one cited; git is not required), and drafts the pages.
-- **Review**: goes through what was drafted with you: it takes your answers to the open questions, corrects the recovered tries and decisions, and clears the draft marks. Nothing counts as approved before it.
+- **Review**: you read a one-minute summary of what was drafted and say what is wrong. It asks a handful of questions at most, writes your answers and corrections onto the pages, and clears the draft marks. Nothing counts as approved before it.
 - **Shape**: looks for any kind of thing the project has many of and that several parts depend on. If keeping track of them is worth a page, it makes a **register**: one table with one row per thing, and columns chosen for that project. If the project already keeps such a list, it points to it instead.
 - **Iterate**: searches every project for the same idea already tried, writes what counts as success before anything runs, waits for your OK, then records the result, the why and the next step.
 - **Distill**: reads a project's tries, decisions and registers and proposes general lessons as domain topics. Each lesson has a fixed shape and a label that comes from the tries behind it; you approve each line.
