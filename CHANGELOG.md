@@ -4,6 +4,10 @@ What changed in each version. The version number lives in `scripts/workbench.py`
 
 Numbers follow semantic versioning. Below 1.0 the file shapes and commands may still change between versions.
 
+## 0.2.2 (2026-12-08)
+
+- **Learn**, a tenth mode, and the only one that teaches. Only when the person asks, it explains the ideas behind a project's work from what the logbook holds (tries, decisions and domain topics), each tied to where it came from, and writes nothing. No other mode adds teaching to its report.
+
 ## 0.2.1 (2026-12-08)
 
 Fewer questions. A review used to walk the person through every open question, part, requirement and register, and some things were asked twice.

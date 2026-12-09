@@ -1,6 +1,6 @@
 ---
 name: project-logbook
-description: Keep a project logbook: a workbench that is your own local project wiki (beside or inside your team's wiki repo) where every project keeps its parts, what you tried and why it worked or failed, and its decisions, and where lessons distill into domain knowledge you can hand to other teams. It fits itself to each project, so the parts and pages it builds come from what that project is. Use for "workbench this", "adopt this project", "bring this project into my workbench", "ICM this project", "start a project", "shape this project", "plan a try", "log what I tried", "that didn't work", "review the drafts", "what's on my plate", "distill what we learned", "write a guide for another team". Works for any project that has parts.
+description: Keep a project logbook: a workbench that is your own local project wiki (beside or inside your team's wiki repo) where every project keeps its parts, what you tried and why it worked or failed, and its decisions, and where lessons distill into domain knowledge you can hand to other teams. It fits itself to each project, so the parts and pages it builds come from what that project is. Use for "workbench this", "adopt this project", "bring this project into my workbench", "ICM this project", "start a project", "shape this project", "plan a try", "log what I tried", "that didn't work", "review the drafts", "what's on my plate", "what should I learn from this project", "distill what we learned", "write a guide for another team". Works for any project that has parts.
 license: MIT
 ---
 
@@ -47,6 +47,7 @@ A workbench is a folder holding `AGENTS.md`, `projects/` and `_tools/workbench.p
 | "distill", "what did we learn", a project milestone or ending | Distill | [references/distill.md](references/distill.md) |
 | "write this up for another team", "guide for X" | Share | [references/share.md](references/share.md) |
 | "what's on my plate", "where was I" | Status | run `python _tools/workbench.py status`, then summarize by area: active projects with their next step, tries waiting for an OK, and drafts and open questions waiting for review |
+| "what should I learn from this", "explain the ideas behind this project" | Learn | only when the person asks; no other mode adds teaching to its report. Read the project page, its `_index.md` and `decisions.md`, the tries they point to, and the topics of the domains in its `domains:`. In the chat, explain the few ideas the person needs to follow that work, each tied to the try, decision or topic it comes from, and say where the logbook holds nothing on it. Write nothing: a lesson worth keeping goes through Distill. |
 
 ## Rules in every mode
 

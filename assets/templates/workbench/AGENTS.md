@@ -30,7 +30,7 @@ The functions I juggle. They are the `area:` values projects use, and the projec
 | working on project X, part Y | `projects/X/CONTEXT.md` and `_index.md`, then `parts/Y/CONTEXT.md`, `ideas.md`, `tries/_index.md`, and any register the work touches | plan a try |
 | a business fact (customer, system, team) | `_shared/wiki.md` | look it up there; link its id, never copy it |
 | method knowledge | the topics of the domains in the project's `domains:` | cite the topic |
-| adopt a project, review its drafts, shape it, plan or record a try, distill, share | the project-logbook skill | follow its mode |
+| adopt a project, review its drafts, shape it, plan or record a try, distill, share, or explain what a project teaches when I ask | the project-logbook skill | follow its mode |
 
 Load only what the step needs. Never read a whole domain or every project.
 

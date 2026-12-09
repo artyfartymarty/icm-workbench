@@ -33,7 +33,7 @@ What you learn stops leaving with the session. That is the difference between an
 
 ## What it does
 
-Nine modes:
+Ten modes:
 
 - **Setup**: makes the workbench, standalone or inside a repo you already work in.
 - **Start**: asks what a new project is for, what done means and what its parts are, then stamps the pages.
@@ -44,6 +44,7 @@ Nine modes:
 - **Distill**: reads a project's tries, decisions and registers and proposes general lessons as domain topics. Each lesson has a fixed shape and a label that comes from the tries behind it; you approve each line.
 - **Share**: turns a domain into a short, self-contained guide for one reader, with nothing private in it.
 - **Status**: lists projects by work area with their next step and open questions, the tries waiting for an OK, and the drafts waiting for review.
+- **Learn**: only when you ask, explains the ideas behind a project's work from what its logbook holds: its tries, its decisions and the domain topics it draws on, each tied to where it came from. It writes nothing.
 
 A workbench has three layers. The **team wiki** holds business facts and stays in your team's repo; the workbench links them by id and never copies them. **Projects** hold applied work: each project has parts, each part has requirements, ideas and tries, and the project keeps its decisions and registers. **Domains** hold what you learned across projects, one note per topic.
 
